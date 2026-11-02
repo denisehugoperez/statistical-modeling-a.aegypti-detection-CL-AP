@@ -14,7 +14,9 @@ Inventario estático de los notebooks conservados. No se ejecutó código ni se 
 | environmental/data_cleaning.ipynb | environment_grid_week_2024_raw.parquet; grid_geometry.parquet | Parquet intermedio | environment_grid_week_2024_clean.parquet; diagnostico_vecinos_knn_altura.parquet; diagnostico_vecinos_knn_ndvi.parquet; figuras PNG KNN | data/processed/environment/; data/diagnostics/; outputs/figures/knn_experiments/ | Futuro EDA y modelamiento | SE GENERA AL EJECUTAR |
 | entomology/entomology.ipynb | HALLAZGOS_AEDES_AEGYPTI.{shp,shx,dbf,prj,cpg} | Shapefile original | entomology_2024_clean.parquet | data/processed/entomology/entomology_2024_clean.parquet | Futuro EDA | COPIAR RAW / SE GENERA AL EJECUTAR |
 | epidemiology/epidemiology.ipynb | TRANSPARENCIA_final Arica.xlsx; grid_geometry.parquet | Excel original y geometría canónica de grilla | epidemiology_2024_clean.parquet; epidemiology_2024_grid_week.parquet | data/processed/epidemiology/ | Futuro EDA exclusivamente por grilla | COPIAR RAW / SE GENERA AL EJECUTAR; ubicación por centro notificador como proxy |
-| integration/build_analytical_grid_week.ipynb | Productos limpios ambiental, entomológico y epidemiológico | Pendiente de definir | Ninguno: notebook vacío | — | Futuro producto analítico integrado por grilla y semana | RESERVADO / NO IMPLEMENTADO |
+| integration/01_build_analytical_grid_week_2024.ipynb | environment_grid_week_2024_clean.parquet; entomology_2024_clean.parquet; epidemiology_2024_grid_week.parquet | Productos preparados; ambiente con tp_sum corregida | analytical_grid_week_2024.parquet | data/processed/integrated/ | 02_build_population_w.ipynb | IMPLEMENTADO; ejecución manual pendiente |
+| integration/02_build_population_w.ipynb | analytical_grid_week_2024.parquet | Panel original completo | analytical_grid_week_2024_popw.parquet; analytical_region_week_2024_popw.parquet | data/processed/integrated/ | 03_build_lags_and_rolls.ipynb | IMPLEMENTADO; ejecución manual pendiente |
+| integration/03_build_lags_and_rolls.ipynb | analytical_grid_week_2024_popw.parquet; analytical_region_week_2024_popw.parquet | Paneles ponderados, sin derivados | analytical_grid_week_2024_lags_n_rolls_popw.parquet; analytical_region_week_2024_lags_n_rolls_popw.parquet | data/processed/integrated/ | EDA y posterior selección para modelamiento | IMPLEMENTADO; ejecución manual pendiente |
 
 ## Punto de partida ambiental
 
@@ -31,7 +33,7 @@ El calendario común está en `src/epidemiological_calendar.py`: define EPI_YEAR
 5. environmental/data_cleaning.ipynb: panel raw reducido → panel limpio y diagnósticos KNN.
 6. entomology/entomology.ipynb: shapefile original → entomology_2024_clean.parquet.
 7. epidemiology/epidemiology.ipynb: Excel original + grid_geometry.parquet → epidemiology_2024_clean.parquet y epidemiology_2024_grid_week.parquet. La asignación usa el centro notificador como proxy.
-8. integration/build_analytical_grid_week.ipynb: reservado para la futura integración por grilla y semana; actualmente está vacío.
+8. Integración, en este orden exacto: `01_build_analytical_grid_week_2024.ipynb` → `02_build_population_w.ipynb` → `03_build_lags_and_rolls.ipynb`. Cada notebook se ejecuta completo, de arriba hacia abajo. Se consumen los productos ambientales actualizados; no se repite preparación ni KNN de precipitación en integración.
 9. Futuro EDA exclusivamente a nivel de grilla.
 
 ## Diferencias frente a las cadenas esperadas
@@ -67,3 +69,21 @@ El calendario común está en `src/epidemiological_calendar.py`: define EPI_YEAR
 
 - src/paths.py: única dependencia importada desde src por los notebooks conservados. Además de las rutas internas, centraliza NDVI_EXTERNAL_DIR, TESIS_NDVI_ROOT y require_ndvi_external_dir().
 - No se copiaron generadores, reparadores, ejecutores históricos ni scripts distritales.
+
+## Integración actualizada — 1 de noviembre de 2026
+
+Este apartado y las tres filas de integración sustituyen el inventario histórico de integración. Las descripciones ambientales anteriores no se actualizaron en este encargo. La cadena ambiental vigente ya consume `ERA5_PRECIPITATION_CORRECTED_PATH` y guarda `ENVIRONMENT_GRID_WEEK_CLEAN_PATH`; integración consume únicamente este último producto, sin repetir preparación ni imputación de precipitación.
+
+Las cinco rutas se centralizan en `src/paths.py`: `ANALYTICAL_GRID_WEEK_PATH`, `ANALYTICAL_GRID_WEEK_POPW_PATH`, `ANALYTICAL_REGION_WEEK_POPW_PATH`, `ANALYTICAL_GRID_WEEK_LAGS_ROLLS_POPW_PATH` y `ANALYTICAL_REGION_WEEK_LAGS_ROLLS_POPW_PATH`. Se conserva el nombre y destino de la constante del panel completo final por celda.
+
+`02` añade solo `population_weight` y las once variables ambientales `_popw` al panel original. La población total se calcula entre celdas únicas, con población consistente, finita, no negativa y total positivo. Las medias regionales usan un denominador por variable y periodo: solo población positiva con valor ambiental disponible. Los casos y conteos entomológicos se suman con `min_count=1`. No se agrega `reporting_centers`: su conteo de entidades únicas por celda no permite descartar duplicaciones entre celdas. Queda pendiente definir una agregación regional válida si se necesita.
+
+`03` conserva ambos paneles completos. Calcula lags 1, 2 y 4 y media móvil de cuatro semanas, incluida la actual y con `min_periods=4`. Agrupa por celda y año en grilla, y por año en región. Detiene la ejecución ante huecos semanales; no rellena filas ni imputa los nulos iniciales. Mantiene nombres como `tmean_c_lag_1_popw` y `tmean_c_rolling_mean_4_popw`.
+
+No se exporta un panel específico para modelamiento. Las 62 candidatas futuras son las 11 variables ambientales popw y sus 4 derivados (55), más `elevation_min`, `elevation_mean`, `elevation_max`, `koppen_class`, `population`, `epiweek_sin` y `epiweek_cos` (7). Respuesta sin ponderar: `vector_findings`; claves: `grid_id`, `year`, `epiweek`. El resto de las columnas permanece para EDA y no se convierte automáticamente en predictor. No se filtran filas por disponibilidad de respuesta ni se añaden decisiones sobre modelos.
+
+Productos anteriores: `analytical_grid_week_2024_lags_n_rolls.parquet` queda obsoleto en esta cadena y se conserva sin borrar. El archivo existente `analytical_grid_week_2024_lags_n_rolls_popw.parquet` mantiene su ruta canónica, pero debe regenerarse mediante `03`; su presencia no demuestra que corresponda al nuevo código.
+
+Consumidores fuera del alcance: `notebooks/03_eda/eda.ipynb` conserva la ruta final y requiere regeneración de resultados tras la ejecución manual de integración. `src/eda_common.py` agrega variables mediante medias/sumas simples (incluida precipitación) y trata `reporting_centers` como conteo; revisar su uso regional si se adopta el nuevo producto regional, sin confundir contribuciones por celda con medias ponderadas. `notebooks/04_modeling/NB_model.ipynb` mantiene una lectura compatible de la constante final y selecciona columnas `_popw`, pero sus salidas anteriores deben revisarse sobre los productos regenerados; no se modificó ni ejecutó modelamiento.
+
+Validación de esta entrega: lectura de JSON y análisis estático de sintaxis Python, rutas y correspondencias de columnas, conservación de celdas existentes y comprobación de tamaño/fecha de modificación de todos los parquets antes y después. Los nombres ambientales se contrastaron con los metadatos pandas almacenados en los pies de los parquets ambiental limpio e integrado. No se ejecutaron notebooks, celdas ni scripts del pipeline; las comprobaciones numéricas incorporadas se ejecutarán cuando Denise corra `01` → `02` → `03` manualmente. Los nuevos productos siguen pendientes de generación.

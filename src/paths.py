@@ -38,6 +38,15 @@ def require_ndvi_external_dir() -> Path:
 
 INTERIM_GEO = DATA_INTERIM / "environment"
 INTERIM_CLIMATE = DATA_INTERIM / "environment"
+ERA5_LAND_PRECIPITATION_DIR = RAW_CLIMATE / "TP_SUM"
+ERA5_ORIGINAL_PATH = RAW_CLIMATE / "era5_weather_altitude_epiweek_2024_population.parquet"
+ERA5_PRECIPITATION_CORRECTED_PATH = (
+    INTERIM_CLIMATE / "era5_weather_altitude_epiweek_2024_population_precipitation_corrected.parquet"
+)
+ERA5_PRECIPITATION_PIXEL_WEEK_PATH = (
+    INTERIM_CLIMATE / "era5_land_precipitation_pixel_week_2024.parquet"
+)
+DIAGNOSTICS_PRECIPITATION = DATA_DIAGNOSTICS / "precipitation"
 INTERIM_NDVI = DATA_INTERIM / "ndvi"
 
 PROCESSED_GEO = DATA_PROCESSED / "environment"
@@ -66,6 +75,18 @@ EPIDEMIOLOGY_GRID_WEEK_PATH = PROCESSED_EPIDEMIOLOGY / "epidemiology_2024_grid_w
 ANALYTICAL_GRID_WEEK_PATH = (
     PROCESSED_INTEGRATED / "analytical_grid_week_2024.parquet"
 )
+ANALYTICAL_GRID_WEEK_POPW_PATH = (
+    PROCESSED_INTEGRATED / "analytical_grid_week_2024_popw.parquet"
+)
+ANALYTICAL_REGION_WEEK_POPW_PATH = (
+    PROCESSED_INTEGRATED / "analytical_region_week_2024_popw.parquet"
+)
+ANALYTICAL_GRID_WEEK_LAGS_ROLLS_POPW_PATH = (
+    PROCESSED_INTEGRATED / "analytical_grid_week_2024_lags_n_rolls_popw.parquet"
+)
+ANALYTICAL_REGION_WEEK_LAGS_ROLLS_POPW_PATH = (
+    PROCESSED_INTEGRATED / "analytical_region_week_2024_lags_n_rolls_popw.parquet"
+)
 
 ENVIRONMENT_GRID_WEEK_RAW_PATH = INTERIM_GEO / "environment_grid_week_2024_raw.parquet"
 ENVIRONMENT_GRID_WEEK_QUALITY_CHECK_PATH = (
@@ -76,6 +97,9 @@ GRID_GEOMETRY_PATH = PROCESSED_GEO / "grid_geometry.parquet"
 
 DIAGNOSTICS_KNN_ALTITUDE_PATH = DATA_DIAGNOSTICS / "diagnostico_vecinos_knn_altura.parquet"
 DIAGNOSTICS_KNN_NDVI_PATH = DATA_DIAGNOSTICS / "diagnostico_vecinos_knn_ndvi.parquet"
+DIAGNOSTICS_KNN_PRECIPITATION_PATH = (
+    DIAGNOSTICS_PRECIPITATION / "diagnostico_vecinos_knn_precipitacion.parquet"
+)
 
 DIAGNOSTICS_NULLS = DATA_DIAGNOSTICS / "nulls"
 DIAGNOSTICS_KNN = DATA_DIAGNOSTICS

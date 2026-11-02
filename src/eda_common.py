@@ -83,6 +83,12 @@ def plot_scatter(x,y,ax,panel,trend=False):
     z=panel[[x,y]].dropna()
     ax.scatter(z[x],z[y],s=8,alpha=.15 if len(z)>1000 else .65,rasterized=True,color=COLORS['teal'])
     ax.set(xlabel=label(x)+' ['+unit(x)+']',ylabel=label(y)+' ['+unit(y)+']',title=f'n = {len(z):,} pares válidos')
+    if y in COUNTS:
+        ax.set_ylabel(ax.get_ylabel()+' · conteo observado sin ponderar')
+    if classify(x)[-1] in {'temperatura', 'humedad', 'precipitación', 'NDVI'}:
+        context = ('Valor local × peso poblacional de la celda' if split_column(x)[4]
+                   else 'Valor local sin ponderar por población')
+        ax.set_title(context+'\n'+ax.get_title())
     if trend and z[x].nunique() > 1:
         xv = z[x].to_numpy(dtype=float)
         yv = z[y].to_numpy(dtype=float)
@@ -276,7 +282,10 @@ def animated_maps(panel, geo, column, calendar, output_dir):
             ax.set_ylim(ymin-margin, ymax+margin)
         ax.set_axis_off()
         stamp = ax.set_title('', fontsize=11)
-        fig.suptitle(label(column)+' : '+('Región completa' if view == 'region' else 'Zoom moderado en zona con hallazgos'), fontsize=12)
+        title = label(column)+' : '+('Región completa' if view == 'region' else 'Zoom moderado en zona con hallazgos')
+        if classify(column)[-1] in {'temperatura', 'humedad', 'precipitación', 'NDVI'}:
+            title += '\nValor local sin ponderar por población'
+        fig.suptitle(title, fontsize=12)
         fig.colorbar(collection, ax=ax, shrink=.65, label=unit(column))
         ax.legend(handles=[Patch(facecolor='none', edgecolor=COLORS['charcoal'], label='Celdas con hallazgos durante 2024')],
                   loc='lower left', fontsize=8, frameon=False)
@@ -290,7 +299,7 @@ def animated_maps(panel, geo, column, calendar, output_dir):
             total = totals.get(week, np.nan)
             count = f'{total:,.0f}'.replace(',', '.') if pd.notna(total) else 'sin registro'
             stamp.set_text(f'SE {week:02d} : {start} - {end} ({season})\n'
-                           f'Vectores registrados en la semana: {count}')
+                           f'Vectores registrados en la semana (sin ponderar): {count}')
             return collection, stamp
 
         animation = FuncAnimation(fig, update, frames=len(weekly), interval=250,

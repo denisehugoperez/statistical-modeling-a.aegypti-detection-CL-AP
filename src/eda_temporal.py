@@ -65,11 +65,11 @@ def normalized_figure(normalized, labels, colors, title, subtitle, name, columns
     fig.text(.065, .935, subtitle,
                          fontsize=12, color=COLORS['charcoal'])
     variable_legend = ax.legend(loc='lower left', bbox_to_anchor=(0, 1.12),
-                                           ncols=ncols, frameon=False, fontsize=12, title='Variables ambientales (unidad original)',
+                                           ncols=ncols, frameon=False, fontsize=12, title='Variables ambientales (unidad física antes de normalizar)',
                                            title_fontsize=13, handlelength=2.5, columnspacing=1.2)
     ax.add_artist(variable_legend)
-    event_handles = [Line2D([0], [0], color=EVENT_COLORS['hallazgos'], linewidth=3, linestyle=(0, (5, 3)), label='SE con hallazgos de vectores'),
-                     Line2D([0], [0], color=EVENT_COLORS['casos'], linewidth=1.6, linestyle='--', label='SE con casos confirmados')]
+    event_handles = [Line2D([0], [0], color=EVENT_COLORS['hallazgos'], linewidth=3, linestyle=(0, (5, 3)), label='SE con hallazgos de vectores · conteos sin ponderar'),
+                     Line2D([0], [0], color=EVENT_COLORS['casos'], linewidth=1.6, linestyle='--', label='SE con casos confirmados · conteos sin ponderar')]
     ax.legend(handles=event_handles, loc='upper left', bbox_to_anchor=(0, -.15),
                           ncols=2, frameon=False, fontsize=12)
     fig.legend(handles=[Patch(facecolor=SEASON_COLORS[s], alpha=SEASON_BACKGROUND_ALPHA, label=s) for s in seasons],
@@ -79,12 +79,16 @@ def normalized_figure(normalized, labels, colors, title, subtitle, name, columns
     save_show(fig, 'series_temporales', name, columns)
     return event_handles
 
-def environment_overview(LABELS, RESPONSE, SEASONS, calendar, inventory, panel, plan_output, save_show, split_column, summary_by, table, temporal, unit):
+def environment_overview(LABELS, RESPONSE, SEASONS, calendar, inventory, panel, plan_output, save_show, split_column, summary_by, table, temporal, unit, regional):
 
     # Conserva todas las series y sus nulos para tablas y análisis posteriores.
     environmental = inventory.loc[inventory.familia.isin(['temperatura', 'humedad', 'precipitación', 'NDVI']), 'columna']
-    weekly = pd.DataFrame({c: population_mean(panel, c) if c in environmental.values
-                           else summary_by(panel, c, 'epiweek') for c in temporal})
+    # Medias popw y conteos regionales ya terminados; originales desde las celdas.
+    # Los centros permanecen solo en el panel local y su tabla de disponibilidad.
+    weekly = pd.DataFrame({c: regional[c] if c in regional.columns else
+                           population_mean(panel, c) if c in environmental.values
+                           else summary_by(panel, c, 'epiweek')
+                           for c in temporal if c != 'reporting_centers'}).reindex(calendar.epiweek)
     weekly_n = panel.groupby('epiweek')[temporal].count()
     table(weekly, 'series_semanales', index=True)
     table(weekly_n, 'series_numero_celdas_validas', index=True)
@@ -115,7 +119,7 @@ def environment_overview(LABELS, RESPONSE, SEASONS, calendar, inventory, panel, 
         normalized_environment[c] = environment_weekly[c].where(environment_weekly[c].isna(), 0.0)
 
     # La presencia de un registro por sí sola no se interpreta como un hallazgo o caso.
-    weekly_events = panel.groupby('epiweek')[[RESPONSE, 'confirmed_cases']].sum(min_count=1).reindex(calendar.epiweek)
+    weekly_events = regional[[RESPONSE, 'confirmed_cases']].reindex(calendar.epiweek).copy()
     weekly_events['con_hallazgos'] = weekly_events[RESPONSE].gt(0).fillna(False)
     weekly_events['con_casos'] = weekly_events.confirmed_cases.gt(0).fillna(False)
     finding_weeks = weekly_events.index[weekly_events.con_hallazgos]
@@ -133,21 +137,20 @@ def environment_overview(LABELS, RESPONSE, SEASONS, calendar, inventory, panel, 
         normalized_environment, labels,
         {c: ENVIRONMENT_COLORS[split_column(c)[0]] for c in environment_columns},
         'Ambiente, hallazgos de vectores y casos confirmados',
-        'Variables ponderadas por población · normalización 0–1 por variable',
+        'Media regional ponderada por población · normalización 0–1 · hallazgos/casos sin ponderar',
         'ambiente_normalizado_hallazgos_casos_2024', environment_columns,
         calendar, SEASONS, finding_weeks, case_weeks, plan_output, save_show)
     return weekly, weekly_n, constant_series, environment_columns, weekly_events, finding_weeks, case_weeks, event_handles
 
 
-def population_panels(LABELS, RESPONSE, calendar, finding_weeks, panel, plan_output, save_show, table, unit):
+def population_panels(LABELS, RESPONSE, calendar, finding_weeks, panel, plan_output, save_show, table, unit, regional):
     # Figura complementaria: cinco paneles ambientales en unidades originales.
     climate_bases = ['tmean_c', 'rh_mean', 'tp_sum', 'ndvi_mean_biweekly', 'ndvi_max_biweekly']
-    climate_columns = [base + '_popw' if base + '_popw' in panel else base
-                       for base in climate_bases]
+    climate_columns = [base + '_popw' for base in climate_bases]
     climate_population_weekly = pd.DataFrame(index=pd.Index(calendar.epiweek, name='epiweek'))
     climate_valid_weights = pd.DataFrame(index=climate_population_weekly.index)
     for base, column in zip(climate_bases, climate_columns):
-        climate_population_weekly[base] = population_mean(panel, column)
+        climate_population_weekly[base] = regional[column]
         valid = panel[column].notna() & panel.population_weight.notna()
         climate_valid_weights[base] = panel.loc[valid].groupby('epiweek').population_weight.sum(min_count=1)
 
@@ -159,7 +162,9 @@ def population_panels(LABELS, RESPONSE, calendar, finding_weeks, panel, plan_out
     for ax, base in zip(axes_climate, climate_bases):
         values = climate_population_weekly[base].to_numpy(dtype=float, na_value=np.nan)
         color = ENVIRONMENT_COLORS[base]
-        series_label = LABELS[base] + ' (ponderada por población)'
+        series_label = LABELS[base] + ' · media regional ponderada por población'
+        if base == 'ndvi_max_biweekly':
+            series_label += ' (de máximos por celda)'
         ax.set_facecolor(COLORS['ice_white'])
         for week in finding_weeks:
             ax.axvline(week, color=EVENT_COLORS['hallazgos'], linestyle=(0, (5, 3)),
@@ -186,7 +191,7 @@ def population_panels(LABELS, RESPONSE, calendar, finding_weeks, panel, plan_out
     fig_climate.suptitle('Semanas con hallazgos, clima y NDVI ponderados por población',
                          x=.09, y=.97, ha='left', fontsize=19,
                          fontweight='bold', color=COLORS['dark_purple'])
-    fig_climate.text(.09, .945, 'Temperatura, humedad y NDVI: curvas continuas · precipitación: barras · unidades originales',
+    fig_climate.text(.09, .945, 'Ambiente: media regional ponderada por población · unidades físicas · hallazgos sin ponderar',
                      fontsize=12, color=COLORS['charcoal'])
     fig_climate.legend(handles=[Line2D([0], [0], color=EVENT_COLORS['hallazgos'],
                                       linewidth=2, linestyle=(0, (5, 3)),
@@ -197,9 +202,12 @@ def population_panels(LABELS, RESPONSE, calendar, finding_weeks, panel, plan_out
     save_show(fig_climate, 'series_temporales', climate_name, [*climate_columns, RESPONSE])
 
 
-def environmental_lags(LABELS, RESPONSE, calendar, inventory, panel, plan_output, save_show, table, unit):
+def environmental_lags(LABELS, RESPONSE, calendar, inventory, panel, plan_output, save_show, table, unit, grid_id=None, regional=None):
     """Hallazgos y cada variable con todos sus rezagos existentes."""
     from matplotlib.colors import to_rgb
+    if grid_id is not None:
+        panel = panel.loc[panel.grid_id.eq(grid_id)]
+        inventory = inventory.loc[~inventory.ponderada]
     bases = ['rh_mean', 'tmean_c', 'tp_sum', 'ndvi_mean_biweekly', 'ndvi_max_biweekly']
     for base in bases:
         candidates = inventory.loc[inventory.variable_base.eq(base)
@@ -213,15 +221,18 @@ def environmental_lags(LABELS, RESPONSE, calendar, inventory, panel, plan_output
             columns.append(column)
             labels[column] = f'{LABELS[base]} ({unit(base)})' + ('' if lag == 0 else f' · lag {int(lag)} SE')
         data = pd.DataFrame(index=pd.Index(calendar.epiweek, name='epiweek'))
-        data[RESPONSE] = panel.groupby('epiweek')[RESPONSE].sum(min_count=1)
+        data[RESPONSE] = (regional[RESPONSE] if grid_id is None else
+                          panel.groupby('epiweek')[RESPONSE].sum(min_count=1))
         for column in columns[1:]:
-            data[column] = population_mean(panel, column)
+            data[column] = regional[column] if grid_id is None else population_mean(panel, column)
         ranges = data.max() - data.min()
         normalized = (data-data.min()) / ranges.replace(0, np.nan)
         for column in ranges.index[ranges.eq(0)]:
             normalized[column] = data[column].where(data[column].isna(), 0.)
         name = ('hallazgos_totales_humedad_relativa_lags_2024' if base == 'rh_mean'
                 else 'hallazgos_'+base+'_lags_2024')
+        if grid_id is not None:
+            name += '_celda_'+str(grid_id)
         table(data, name+'_series', index=True)
         table(normalized, name+'_normalizados', index=True)
         fig, ax = plt.subplots(figsize=(19, 8.4))
@@ -253,9 +264,14 @@ def environmental_lags(LABELS, RESPONSE, calendar, inventory, panel, plan_output
         for spine in ax.spines.values(): spine.set_color(COLORS['gray'])
         ax.legend(loc='lower left', bbox_to_anchor=(0, 1.04), ncols=(len(columns)+1)//2,
                   frameon=False, fontsize=12, handlelength=2.5)
-        fig.suptitle('Hallazgos totales y '+LABELS[base].lower()+' con lags',
+        fig.suptitle('Hallazgos totales y '+LABELS[base].lower()+' con lags'
+                     + ('' if grid_id is None else ' : celda '+str(grid_id)),
                      x=.065, y=.97, ha='left', fontsize=19, fontweight='bold', color=COLORS['dark_purple'])
-        fig.text(.065, .92, 'Promedios ambientales ponderados por población · normalización 0–1 por serie',
+        subtitle = ('Valor local sin ponderar por población' if grid_id is not None else
+                    'Media regional ponderada por población') + ' · normalización 0–1 · hallazgos sin ponderar'
+        if grid_id is None and base == 'ndvi_max_biweekly':
+            subtitle += '\nNDVI: media ponderada de los máximos por celda, no máximo regional'
+        fig.text(.065, .92, subtitle,
                  fontsize=12, color=COLORS['charcoal'])
         plan_output('series_temporales', name, columns)
         save_show(fig, 'series_temporales', name, columns)
@@ -295,7 +311,7 @@ def local_cell_figures(LABELS, RESPONSE, calendar, panel, geo, plan_output, save
             else: ax.plot(local.index,local[base],color=ENVIRONMENT_COLORS[base],linewidth=2.3,linestyle='-')
             ax.set_ylabel(f'{LABELS[base]} ({unit(base)})',fontsize=12)
         axes[-1].set_xlabel('Semana epidemiológica 2024',fontsize=13)
-        fig.suptitle(f'Hallazgos y ambiente local · celda {grid}',fontsize=18)
+        fig.suptitle(f'Hallazgos y ambiente local · celda {grid}\nValor local sin ponderar por población · hallazgos sin ponderar',fontsize=18)
         name=f'celda_{grid}_hallazgos_ambiente_2024'
         table(local[[RESPONSE,*local_bases]],name+'_series',index=True)
         plan_output('series_temporales',name,[RESPONSE,*local_bases])
@@ -324,15 +340,15 @@ def local_cell_figures(LABELS, RESPONSE, calendar, panel, geo, plan_output, save
 
 
 
-def rolling_figures(LABELS, calendar, finding_weeks, case_weeks, panel, plan_output, save_show, unit):
+def rolling_figures(LABELS, calendar, finding_weeks, case_weeks, regional, plan_output, save_show, unit):
     def temporal_column(base, suffix=''):
         stem = base + suffix
-        return stem + '_popw' if stem + '_popw' in panel else stem
+        return stem + '_popw'
 
 
-    def temporal_mean(base, suffix='', frame=panel):
+    def temporal_mean(base, suffix=''):
         column = temporal_column(base, suffix)
-        return population_mean(frame, column).reindex(calendar.epiweek)
+        return regional[column].reindex(calendar.epiweek)
 
 
     # 7: originales y medias móviles de 4 SE ya existentes, en unidades originales.
@@ -342,14 +358,16 @@ def rolling_figures(LABELS, calendar, finding_weeks, case_weeks, panel, plan_out
     for ax,base in zip(axes,roll_bases):
         temporal_axes(ax,calendar,finding_weeks,case_weeks)
         ax.plot(calendar.epiweek,temporal_mean(base),color=ENVIRONMENT_COLORS[base],
-                linewidth=1.8,linestyle='-',label='Original')
+                linewidth=1.8,linestyle='-',label='Serie semanal popw')
         ax.plot(calendar.epiweek,temporal_mean(base,'_rolling_mean_4'),color=COLORS['charcoal'],
-                linewidth=2.4,linestyle='-',label='Media móvil existente · 4 SE')
+                linewidth=2.4,linestyle='-',label='Media móvil popw · 4 SE')
         ax.set_ylabel(f'{LABELS[base]} ({unit(base)})',fontsize=12)
         ax.legend(ncols=2,fontsize=12)
+        if base == 'ndvi_max_biweekly':
+            ax.set_ylabel(ax.get_ylabel()+'\nMedia de máximos por celda', fontsize=12)
         roll_columns.extend([temporal_column(base),temporal_column(base,'_rolling_mean_4')])
     axes[-1].set_xlabel('Semana epidemiológica 2024',fontsize=13)
-    fig.suptitle('Series ambientales y medias móviles ponderadas por población',fontsize=18)
+    fig.suptitle('Media regional ponderada por población · serie semanal y media móvil\nHallazgos y casos: conteos observados sin ponderar',fontsize=18)
     name='ambiente_originales_medias_moviles_2024'
     plan_output('series_temporales',name,roll_columns)
     save_show(fig,'series_temporales',name,roll_columns)
@@ -385,9 +403,9 @@ def altitude_zone_figures(panel, calendar, environment_columns, LABELS, SEASONS,
         table(events, name+'_eventos', index=True)
         labels = {c: f'{LABELS[split_column(c)[0]]} ({unit(split_column(c)[0])})'
                   + (' (constante)' if ranges[c] == 0 else '') for c in data}
-        subtitle = ('Promedios ponderados por población dentro de la zona' if weighted
-                    else 'Medias simples entre celdas: la zona no tiene peso poblacional registrado')
+        subtitle = ('Media ponderada por población dentro de la zona' if weighted
+                    else 'Media simple sin ponderar: zona sin población positiva')
         normalized_figure(normalized, labels,
             {c: ENVIRONMENT_COLORS[split_column(c)[0]] for c in data},
-            'Series ambientales · '+zone, subtitle+' · normalización 0–1 por variable',
+            'Series ambientales · '+zone, subtitle+' · normalización 0–1 · hallazgos/casos sin ponderar',
             name, environment_columns, calendar, SEASONS, findings, cases, plan_output, save_show)

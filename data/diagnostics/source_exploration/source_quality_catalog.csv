@@ -1,8 +1,8 @@
 source,control,state,evidence,action
 ERA5,estructura del panel,válido,0 problemas estructurales fuera de las filas sin periodo documentadas,Conservar
-ERA5,nulos,advertencia,315 filas con algún nulo ambiental,Investigar patrón y origen; no reemplazar por cero
+ERA5,nulos,advertencia,"1,199 filas con algún nulo ambiental","Conservar los nulos costeros documentados; contrastar su patrón en 02 y revisar otras ausencias, sin reemplazar por cero"
 ERA5,consistencia física interna,válido,0 fallas,Conservar
-ERA5,unidad y agregación de tp_sum,no evaluable,metadatos de campo: ausentes,"Rastrear ERA5 original, desacumulación, conversión y agregación antes de interpretar"
+ERA5,unidad y agregación de tp_sum,válido,"Preparación documentada: m/week, domingo a sábado; metadatos originales del campo: ausentes",Usar tp_sum sin reprocesar y conservar los nulos costeros. No extiende la revisión temporal a temperatura o humedad
 NDVI,inventario BI01–BI26,válido,"[{'metric': 'ndvi_media_bisemanal', 'bisemanas_unicas': 26, 'duplicados': 0}, {'metric': 'ndvi_maximo_bisemanal', 'bisemanas_unicas': 26, 'duplicados': 0}, {'metric': 'ndvi_minimo_bisemanal', 'bisemanas_unicas': 26, 'duplicados': 0}, {'metric': 'ndvi_desvest_bisemanal', 'bisemanas_unicas': 26, 'duplicados': 0}]",Continuar
 NDVI,alineación espacial por bisemana,válido,26/26 bisemanas alineadas,Continuar
 NDVI,rangos físicos de píxel,válido,0 píxeles fuera del rango esperado,Conservar
