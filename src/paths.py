@@ -81,11 +81,17 @@ ANALYTICAL_GRID_WEEK_POPW_PATH = (
 ANALYTICAL_REGION_WEEK_POPW_PATH = (
     PROCESSED_INTEGRATED / "analytical_region_week_2024_popw.parquet"
 )
+ANALYTICAL_REGION_WEEK_PATH = (
+    PROCESSED_INTEGRATED / "analytical_region_week_2024.parquet"
+)
 ANALYTICAL_GRID_WEEK_LAGS_ROLLS_POPW_PATH = (
     PROCESSED_INTEGRATED / "analytical_grid_week_2024_lags_n_rolls_popw.parquet"
 )
 ANALYTICAL_REGION_WEEK_LAGS_ROLLS_POPW_PATH = (
     PROCESSED_INTEGRATED / "analytical_region_week_2024_lags_n_rolls_popw.parquet"
+)
+ANALYTICAL_REGION_WEEK_LAGS_ROLLS_PATH = (
+    PROCESSED_INTEGRATED / "analytical_region_week_2024_lags_n_rolls.parquet"
 )
 
 ENVIRONMENT_GRID_WEEK_RAW_PATH = INTERIM_GEO / "environment_grid_week_2024_raw.parquet"

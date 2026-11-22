@@ -4,6 +4,7 @@ import pandas as pd
 import matplotlib.pyplot as plt
 from matplotlib.lines import Line2D
 from matplotlib.patches import Patch
+from matplotlib.transforms import ScaledTranslation
 from src.plot_palette import COLORS, ENVIRONMENT_COLORS, EVENT_COLORS, SEASON_COLORS
 
 
@@ -97,7 +98,7 @@ def environment_overview(LABELS, RESPONSE, SEASONS, calendar, inventory, panel, 
 
     # Una columna por variable base; solo originales y preferencia por popw.
     environment_families = {'temperatura', 'humedad', 'precipitación', 'NDVI'}
-    selected_variables = {'tmean_c', 'rh_mean', 'ndvi_mean_biweekly', 'tp_sum'}
+    selected_variables = {'tmean_c', 'rh_mean', 'ndvi_mean', 'tp_sum'}
     environment_inventory = inventory.loc[
         inventory.familia.isin(environment_families)
         & inventory.variable_base.isin(selected_variables)
@@ -145,7 +146,7 @@ def environment_overview(LABELS, RESPONSE, SEASONS, calendar, inventory, panel, 
 
 def population_panels(LABELS, RESPONSE, calendar, finding_weeks, panel, plan_output, save_show, table, unit, regional):
     # Figura complementaria: cinco paneles ambientales en unidades originales.
-    climate_bases = ['tmean_c', 'rh_mean', 'tp_sum', 'ndvi_mean_biweekly', 'ndvi_max_biweekly']
+    climate_bases = ['tmean_c', 'rh_mean', 'tp_sum', 'ndvi_mean', 'ndvi_max']
     climate_columns = [base + '_popw' for base in climate_bases]
     climate_population_weekly = pd.DataFrame(index=pd.Index(calendar.epiweek, name='epiweek'))
     climate_valid_weights = pd.DataFrame(index=climate_population_weekly.index)
@@ -163,7 +164,7 @@ def population_panels(LABELS, RESPONSE, calendar, finding_weeks, panel, plan_out
         values = climate_population_weekly[base].to_numpy(dtype=float, na_value=np.nan)
         color = ENVIRONMENT_COLORS[base]
         series_label = LABELS[base] + ' · media regional ponderada por población'
-        if base == 'ndvi_max_biweekly':
+        if base == 'ndvi_max':
             series_label += ' (de máximos por celda)'
         ax.set_facecolor(COLORS['ice_white'])
         for week in finding_weeks:
@@ -202,13 +203,77 @@ def population_panels(LABELS, RESPONSE, calendar, finding_weeks, panel, plan_out
     save_show(fig_climate, 'series_temporales', climate_name, [*climate_columns, RESPONSE])
 
 
+def regional_population_comparison(LABELS, calendar, year, weighted, unweighted,
+                                   table, plan_output, save_show, unit, finding_weeks):
+    """Compara medias regionales ya calculadas, sin reagregar ni ponderar."""
+    bases = ['tmean_c', 'rh_mean', 'tp_sum', 'ndvi_mean']
+    key = ['year', 'epiweek']
+    index = pd.MultiIndex.from_product([[year], calendar.epiweek], names=key)
+    weighted = weighted.loc[weighted.year.eq(year)].set_index(key, verify_integrity=True)
+    unweighted = unweighted.loc[unweighted.year.eq(year)].set_index(key, verify_integrity=True)
+    # Exigir las mismas semanas evita descartar periodos o comparar filas por posición.
+    for frame in [weighted, unweighted]:
+        if not frame.index.sort_values().equals(index.sort_values()):
+            raise ValueError('Ambos paneles regionales deben cubrir las mismas SE del calendario.')
+    columns = [column for base in bases for column in [base + '_popw', base]]
+    comparison = weighted[[base + '_popw' for base in bases]].reindex(index).join(
+        unweighted[bases].reindex(index)
+    )[columns]
+    name = f'comparacion_regional_ponderada_no_ponderada_{year}'
+    table(comparison, name, index=True)
+
+    fig, axes = plt.subplots(4, 1, figsize=(19, 14), sharex=True, layout='constrained')
+    for ax, base in zip(axes, bases):
+        # Tramos horizontales de igual grosor, pegados al borde inferior del panel.
+        season_transform = ax.get_xaxis_transform() + ScaledTranslation(
+            0, 9 / 72, fig.dpi_scale_trans
+        )
+        for _, run in calendar.groupby(calendar.season.ne(calendar.season.shift()).cumsum()):
+            ax.plot([run.epiweek.min() - .5, run.epiweek.max() + .5], [0, 0],
+                    transform=season_transform, color=SEASON_COLORS[run.season.iloc[0]],
+                    linewidth=18, alpha=.45, solid_capstyle='butt', zorder=0)
+        for week in finding_weeks:
+            ax.axvline(week, color=EVENT_COLORS['hallazgos'], linestyle=(0, (5, 3)),
+                       linewidth=1.4, alpha=.6, zorder=1)
+        # En el panel regional, popw es una media: conserva la unidad física de base.
+        ax.plot(calendar.epiweek, comparison[base + '_popw'].to_numpy(dtype=float),
+                color=ENVIRONMENT_COLORS[base], linewidth=2.3,
+                label='Media regional ponderada por población')
+        ax.plot(calendar.epiweek, comparison[base].to_numpy(dtype=float),
+                color=COLORS['charcoal'], linewidth=2, linestyle='--',
+                label='Media regional no ponderada')
+        ax.set_ylabel(f'{LABELS[base]} ({unit(base)})', fontsize=12)
+        ax.set_xlim(.5, 52.5)
+        ax.set_facecolor(COLORS['ice_white'])
+        ax.grid(axis='x', visible=False)
+        ax.grid(axis='y', color=COLORS['gray'], linewidth=.6, alpha=.65)
+        if base == 'tp_sum':
+            ax.ticklabel_format(axis='y', style='sci', scilimits=(-3, 3), useMathText=True)
+    axes[-1].set(xticks=[1, *range(4, 53, 4)],
+                 xlabel=f'Semana epidemiológica {year} (domingo a sábado)')
+    fig.suptitle('Ambiente regional con y sin ponderación poblacional\n'
+                 'Unidades originales · comparación descriptiva', fontsize=18)
+    fig.legend(handles=[
+        Line2D([], [], color=COLORS['black'], label='Media regional ponderada por población'),
+        Line2D([], [], color=COLORS['charcoal'], linestyle='--', label='Media regional no ponderada'),
+        Line2D([], [], color=EVENT_COLORS['hallazgos'], linestyle=(0, (5, 3)),
+               label='SE con hallazgos de vectores'),
+    ], frameon=False)
+    fig.legend(handles=[Line2D([], [], color=SEASON_COLORS[season], linewidth=18,
+        alpha=.45, label=season) for season in calendar.season.drop_duplicates()],
+        title='Estaciones (períodos)', frameon=False)
+    plan_output('series_temporales', name, columns)
+    save_show(fig, 'series_temporales', name, columns)
+    return comparison
+
+
 def environmental_lags(LABELS, RESPONSE, calendar, inventory, panel, plan_output, save_show, table, unit, grid_id=None, regional=None):
     """Hallazgos y cada variable con todos sus rezagos existentes."""
     from matplotlib.colors import to_rgb
     if grid_id is not None:
         panel = panel.loc[panel.grid_id.eq(grid_id)]
         inventory = inventory.loc[~inventory.ponderada]
-    bases = ['rh_mean', 'tmean_c', 'tp_sum', 'ndvi_mean_biweekly', 'ndvi_max_biweekly']
+    bases = ['rh_mean', 'tmean_c', 'tp_sum', 'ndvi_mean', 'ndvi_max']
     for base in bases:
         candidates = inventory.loc[inventory.variable_base.eq(base)
                                    & inventory.transformacion.isin(['original', 'lag'])].copy()
@@ -269,7 +334,7 @@ def environmental_lags(LABELS, RESPONSE, calendar, inventory, panel, plan_output
                      x=.065, y=.97, ha='left', fontsize=19, fontweight='bold', color=COLORS['dark_purple'])
         subtitle = ('Valor local sin ponderar por población' if grid_id is not None else
                     'Media regional ponderada por población') + ' · normalización 0–1 · hallazgos sin ponderar'
-        if grid_id is None and base == 'ndvi_max_biweekly':
+        if grid_id is None and base == 'ndvi_max':
             subtitle += '\nNDVI: media ponderada de los máximos por celda, no máximo regional'
         fig.text(.065, .92, subtitle,
                  fontsize=12, color=COLORS['charcoal'])
@@ -295,7 +360,7 @@ def temporal_axes(ax, calendar, finding_weeks=(), case_weeks=(), events=True):
 
 def local_cell_figures(LABELS, RESPONSE, calendar, panel, geo, plan_output, save_show, table, unit):
     # 6: una figura por celda con hallazgos; clima local sin ponderación espacial.
-    local_bases=['tmean_c','rh_mean','tp_sum','ndvi_mean_biweekly']
+    local_bases=['tmean_c','rh_mean','tp_sum','ndvi_mean']
     for grid in panel.loc[panel[RESPONSE].gt(0),'grid_id'].drop_duplicates():
         local=panel.loc[panel.grid_id.eq(grid)].set_index('epiweek').reindex(calendar.epiweek)
         fig,axes=plt.subplots(5,1,figsize=(19,15),sharex=True,layout='constrained')
@@ -352,7 +417,7 @@ def rolling_figures(LABELS, calendar, finding_weeks, case_weeks, regional, plan_
 
 
     # 7: originales y medias móviles de 4 SE ya existentes, en unidades originales.
-    roll_bases=['tmean_c','rh_mean','tp_sum','ndvi_mean_biweekly','ndvi_max_biweekly']
+    roll_bases=['tmean_c','rh_mean','tp_sum','ndvi_mean','ndvi_max']
     fig,axes=plt.subplots(5,1,figsize=(19,15),sharex=True,layout='constrained')
     roll_columns=[]
     for ax,base in zip(axes,roll_bases):
@@ -363,7 +428,7 @@ def rolling_figures(LABELS, calendar, finding_weeks, case_weeks, regional, plan_
                 linewidth=2.4,linestyle='-',label='Media móvil popw · 4 SE')
         ax.set_ylabel(f'{LABELS[base]} ({unit(base)})',fontsize=12)
         ax.legend(ncols=2,fontsize=12)
-        if base == 'ndvi_max_biweekly':
+        if base == 'ndvi_max':
             ax.set_ylabel(ax.get_ylabel()+'\nMedia de máximos por celda', fontsize=12)
         roll_columns.extend([temporal_column(base),temporal_column(base,'_rolling_mean_4')])
     axes[-1].set_xlabel('Semana epidemiológica 2024',fontsize=13)

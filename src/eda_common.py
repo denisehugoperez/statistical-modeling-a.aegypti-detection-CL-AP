@@ -22,8 +22,8 @@ STATIC = {'elevation_min','elevation_mean','elevation_max','population','populat
 
 LABELS = {'tmean_c':'Temperatura media','tmin_c':'Temperatura mínima','tmax_c':'Temperatura máxima',
           'rh_mean':'Humedad relativa media','rh_min':'Humedad mínima','rh_max':'Humedad máxima',
-          'tp_sum':'Precipitación acumulada','ndvi_mean_biweekly':'NDVI medio',
-          'ndvi_max_biweekly':'NDVI máximo','ndvi_min_biweekly':'NDVI mínimo','ndvi_std_biweekly':'NDVI desviación',
+          'tp_sum':'Precipitación acumulada','ndvi_mean':'NDVI medio',
+          'ndvi_max':'NDVI máximo','ndvi_min':'NDVI mínimo','ndvi_std':'NDVI desviación',
           'elevation_min':'Altitud mínima','elevation_mean':'Altitud media','elevation_max':'Altitud máxima',
           'population':'Población','population_weight':'Peso poblacional','koppen_class':'Köppen',
           RESPONSE:'total_vectores','total_records':'Registros entomológicos',
@@ -195,7 +195,7 @@ def prepare_eda(master_path, geometry_path, season_lookup):
     temporal = [c for c in substantive if meta.at[c,'temporalidad']=='temporal' and meta.at[c,'tipo']=='numérica']
     map_columns = [c for c in substantive if meta.at[c,'transformacion']=='original']
     numeric_originals = [c for c in map_columns if meta.at[c,'tipo']=='numérica']
-    ndvi_mean, ndvi_max = 'ndvi_mean_biweekly', 'ndvi_max_biweekly'
+    ndvi_mean, ndvi_max = 'ndvi_mean', 'ndvi_max'
     exact_duplicates = {}
     for i,c in enumerate(substantive):
         if meta.at[c,'tipo'] != 'numérica':
@@ -250,6 +250,166 @@ def altitude_zone(values):
     )
 
 
+def configure_report_style():
+    """Tipografía de las figuras del EDA para el informe."""
+    plt.rcParams.update({
+        'font.family': 'Arial', 'font.size': 10,
+        'axes.titlesize': 10, 'axes.labelsize': 11,
+        'xtick.labelsize': 10, 'ytick.labelsize': 10,
+        'legend.fontsize': 10, 'legend.title_fontsize': 10,
+        'figure.titlesize': 10, 'figure.labelsize': 11,
+        'figure.facecolor': 'white', 'axes.facecolor': 'white',
+        'savefig.dpi': 300,
+        'text.color': 'black', 'axes.labelcolor': 'black',
+        'xtick.color': 'black', 'ytick.color': 'black',
+        'mathtext.fontset': 'custom', 'mathtext.rm': 'Arial',
+        'mathtext.it': 'Arial:italic', 'mathtext.bf': 'Arial:bold',
+        'mathtext.default': 'regular',
+    })
+
+
+def prepare_report_figure(fig, font_scale=1, axis_labelsize=None,
+                          tick_labelsize=None, legend_fontsize=None):
+    """Retira encabezados y devuelve su texto; conserva datos y colores gráficos."""
+    from matplotlib.text import Text
+    from matplotlib.legend import Legend
+
+    axis_labelsize = 11 * font_scale if axis_labelsize is None else axis_labelsize
+    tick_labelsize = 10 * font_scale if tick_labelsize is None else tick_labelsize
+    legend_fontsize = 10 * font_scale if legend_fontsize is None else legend_fontsize
+
+    captions = []
+    if fig._suptitle is not None:
+        if fig._suptitle.get_text():
+            captions.append(fig._suptitle.get_text())
+        fig._suptitle.remove()
+        fig._suptitle = None
+    # Los subtítulos generales de las series están en el margen superior.
+    for text in list(fig.texts):
+        if text.get_position()[1] >= .9 and text.get_text():
+            captions.append(text.get_text())
+            text.remove()
+    titled_axes = [ax for ax in fig.axes if any(ax.get_title(loc) for loc in ['left', 'center', 'right'])]
+    for number, ax in enumerate(titled_axes, start=1):
+        for location in ['left', 'center', 'right']:
+            title = ax.get_title(location)
+            if title:
+                captions.append((f'Panel {number}: ' if len(titled_axes) > 1 else '') + title)
+                ax.set_title('', loc=location)
+    # Materializar también etiquetas de ticks y exponentes antes de uniformar el texto.
+    fig.canvas.draw()
+    for text in fig.findobj(match=Text):
+        text.set_fontfamily('Arial')
+        text.set_fontsize(9 * font_scale)
+        text.set_color('black')
+        text.set_alpha(1)
+    # Los tamaños explícitos de cada constructor no deben anular este formato común.
+    fig.set_facecolor('white')
+    for ax in fig.axes:
+        ax.set_facecolor('white')
+        for axis in [ax.xaxis, ax.yaxis]:
+            axis.label.set_fontsize(axis_labelsize)
+            axis.offsetText.set_fontsize(tick_labelsize)
+            for label_text in [*axis.get_majorticklabels(), *axis.get_minorticklabels()]:
+                label_text.set_fontsize(tick_labelsize)
+    for legend in fig.findobj(match=Legend):
+        for legend_text in [*legend.get_texts(), legend.get_title()]:
+            legend_text.set_fontsize(legend_fontsize)
+    for label_text in [fig._supxlabel, fig._supylabel]:
+        if label_text is not None:
+            label_text.set_fontsize(axis_labelsize)
+    if axis_labelsize >= 21 and len(fig.axes) > 1:
+        # Evitar que los rótulos verticales largos invadan los paneles vecinos.
+        import textwrap
+        renderer = fig.canvas.get_renderer()
+        for ax in fig.axes:
+            label_text = ax.yaxis.label
+            original_lines = label_text.get_text().splitlines()
+            available = ax.get_window_extent(renderer).height * .9
+            for width in range(32, 9, -1):
+                lines = [part for line in original_lines
+                         for part in textwrap.wrap(line, width=width, break_long_words=False)]
+                if not lines or max(renderer.get_text_width_height_descent(
+                        line, label_text.get_fontproperties(), ismath=False)[0]
+                        for line in lines) <= available:
+                    label_text.set_text('\n'.join(lines))
+                    break
+    return captions
+
+
+def place_legends_below(fig, fontsize=19, gap_points=24):
+    """Distribuye las leyendas bajo ejes y etiquetas, sin cubrir las curvas."""
+    import textwrap
+    from matplotlib.legend import Legend
+    from matplotlib.text import Text
+    from matplotlib.font_manager import FontProperties
+
+    legends = fig.findobj(match=Legend)
+    if not legends:
+        return
+    groups = []
+    # Conservar la identificación de panel cuando comparten nombres de series.
+    label_counts = {}
+    for legend in legends:
+        for text in legend.get_texts():
+            label_counts[text.get_text()] = label_counts.get(text.get_text(), 0) + 1
+    for legend in legends:
+        labels = [text.get_text() for text in legend.get_texts()]
+        title = legend.get_title().get_text()
+        if not title and legend.axes is not None and any(label_counts[label] > 1 for label in labels):
+            title = legend.axes.get_ylabel().replace('\n', ' ')
+        groups.append((title, list(legend.legend_handles), labels))
+        legend.remove()
+    combined = {}
+    for title, handles, labels in groups:
+        if title not in combined:
+            combined[title] = ([], [])
+        combined[title][0].extend(handles)
+        combined[title][1].extend(labels)
+    groups = [(title, handles, labels) for title, (handles, labels) in combined.items()]
+    fig.canvas.draw()
+    renderer = fig.canvas.get_renderer()
+    scale = fig.dpi / 72
+    bottom = min(ax.get_window_extent(renderer).y0 for ax in fig.axes)
+    for text in fig.findobj(match=Text):
+        if text.get_visible() and text.get_text():
+            box = text.get_window_extent(renderer)
+            if np.isfinite(box.y0):
+                bottom = min(bottom, box.y0)
+    top = bottom - gap_points * scale
+    available = fig.bbox.width * .94
+    font = FontProperties(family='Arial', size=fontsize)
+    # Agrupar horizontalmente hasta el ancho disponible; conservar títulos y textos.
+    for title, handles, labels in groups:
+        rows, row, width = [], [], 0
+        for handle, label in zip(handles, labels):
+            text_width = max(renderer.get_text_width_height_descent(
+                line, font, False)[0]
+                for line in label.splitlines())
+            if text_width + 4 * fontsize * scale > available:
+                columns = max(12, int(len(label) * (available - 4 * fontsize * scale) / text_width))
+                label = '\n'.join(textwrap.wrap(label, width=columns, break_long_words=False))
+                text_width = available - 4 * fontsize * scale
+            entry_width = text_width + 4 * fontsize * scale
+            if row and width + entry_width > available:
+                rows.append(row)
+                row, width = [], 0
+            row.append((handle, label))
+            width += entry_width
+        if row:
+            rows.append(row)
+        for number, row in enumerate(rows):
+            legend = fig.legend([entry[0] for entry in row], [entry[1] for entry in row],
+                title=title if number == 0 else None, ncols=len(row), loc='upper center',
+                bbox_to_anchor=(.5, top / fig.bbox.height), bbox_transform=fig.transFigure,
+                fontsize=fontsize, title_fontsize=fontsize, frameon=False, borderaxespad=0,
+                columnspacing=1.2, handlelength=2, labelcolor='black')
+            for text in [*legend.get_texts(), legend.get_title()]:
+                text.set_fontfamily('Arial')
+                text.set_color('black')
+            top -= legend.get_window_extent(renderer).height + 10 * scale
+
+
 def animated_maps(panel, geo, column, calendar, output_dir):
     """Weekly maps with a shared color scale and two fixed views."""
     from matplotlib.animation import FuncAnimation, PillowWriter
@@ -281,14 +441,18 @@ def animated_maps(panel, geo, column, calendar, output_dir):
             ax.set_xlim(xmin-margin, xmax+margin)
             ax.set_ylim(ymin-margin, ymax+margin)
         ax.set_axis_off()
-        stamp = ax.set_title('', fontsize=11)
         title = label(column)+' : '+('Región completa' if view == 'region' else 'Zoom moderado en zona con hallazgos')
         if classify(column)[-1] in {'temperatura', 'humedad', 'precipitación', 'NDVI'}:
             title += '\nValor local sin ponderar por población'
         fig.suptitle(title, fontsize=12)
         fig.colorbar(collection, ax=ax, shrink=.65, label=unit(column))
-        ax.legend(handles=[Patch(facecolor='none', edgecolor=COLORS['charcoal'], label='Celdas con hallazgos durante 2024')],
+        map_legend = ax.legend(handles=[Patch(facecolor='none', edgecolor=COLORS['charcoal'], label='Celdas con hallazgos durante 2024')],
                   loc='lower left', fontsize=8, frameon=False)
+        # La información de cada fotograma se conserva en la leyenda, no como título.
+        map_legend.set_title('Semana epidemiológica')
+        stamp = map_legend.get_title()
+        for caption in prepare_report_figure(fig):
+            print(caption)
 
         def update(frame):
             week = weekly.index[frame]

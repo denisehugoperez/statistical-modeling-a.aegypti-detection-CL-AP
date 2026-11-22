@@ -1,3 +1,6 @@
 *.tif
 *.tiff
 /data/raw/geography/carto-chile.gpkg
+/envio_estudiante_2026-10-26/
+/data/Cartografia_censo2024_Pais.gpkg
+/data/Manzanas_CPV24.gpkg

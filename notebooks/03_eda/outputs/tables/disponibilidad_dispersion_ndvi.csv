@@ -1,4 +1,4 @@
-﻿variable,ndvi_mean_biweekly,ndvi_max_biweekly,ndvi_min_biweekly,ndvi_std_biweekly,ndvi_mean_biweekly_popw,ndvi_max_biweekly_popw,ndvi_min_biweekly_popw,ndvi_std_biweekly_popw
+﻿variable,ndvi_mean,ndvi_max,ndvi_min,ndvi_std,ndvi_mean_popw,ndvi_max_popw,ndvi_min_popw,ndvi_std_popw
 eggs,24,24,24,24,24,24,24,24
 larvae,22,22,22,22,22,22,22,22
 pupae,22,22,22,22,22,22,22,22

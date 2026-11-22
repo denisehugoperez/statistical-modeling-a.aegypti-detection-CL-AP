@@ -95,8 +95,8 @@
     "tmean_c": "aeon_dark",
     "rh_mean": "deep_teal",
     "tp_sum": "dark_purple",
-    "ndvi_mean_biweekly": "aeon_light",
-    "ndvi_max_biweekly": "petrol"
+    "ndvi_mean": "aeon_light",
+    "ndvi_max": "petrol"
   },
   "estaciones": {
     "Verano": "nature_white",

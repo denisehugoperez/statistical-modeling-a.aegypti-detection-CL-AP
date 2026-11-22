@@ -2,7 +2,7 @@
 
 COLORS = {'dark_purple': '#01012C', 'aeon_dark': '#225453', 'bright_purple': '#B3C0FB', 'aeon_light': '#8CC63F', 'nature_white': '#FAFCC7', 'white': '#FFFFFF', 'teal': '#207D80', 'pale_cyan': '#A3D3DE', 'deep_teal': '#006174', 'ice_white': '#F2F7FA', 'soft_gray': '#F4F4F4', 'gray': '#D9DADB', 'charcoal': '#4C4F50', 'petrol': '#193D4E', 'black': '#000000'}
 
-ENVIRONMENT_COLORS = {base: COLORS[name] for base, name in {'tmean_c': 'aeon_dark', 'rh_mean': 'deep_teal', 'tp_sum': 'dark_purple', 'ndvi_mean_biweekly': 'aeon_light', 'ndvi_max_biweekly': 'petrol'}.items()}
+ENVIRONMENT_COLORS = {base: COLORS[name] for base, name in {'tmean_c': 'aeon_dark', 'rh_mean': 'deep_teal', 'tp_sum': 'dark_purple', 'ndvi_mean': 'aeon_light', 'ndvi_max': 'petrol'}.items()}
 
 SEASON_COLORS = {season: COLORS[name] for season, name in {'Verano': 'nature_white', 'Otoño': 'bright_purple', 'Invierno': 'pale_cyan', 'Primavera': 'aeon_light'}.items()}
 
