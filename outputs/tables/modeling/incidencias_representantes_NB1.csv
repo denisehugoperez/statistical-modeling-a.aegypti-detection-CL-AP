@@ -1,0 +1,2 @@
+﻿modelo,dominio,motivo,candidatas
+NB1,nivel_vegetacion,Empate numérico de AIC (atol=1e-06),ndvi_min_rolling_mean_4_popw | ndvi_max_lag_4_popw | ndvi_max_rolling_mean_4_popw

@@ -79,9 +79,15 @@ def safe_name(s):
     s = unicodedata.normalize('NFKD',str(s)).encode('ascii','ignore').decode()
     return re.sub(r'[^A-Za-z0-9_-]+','_',s).strip('_')
 
-def plot_scatter(x,y,ax,panel,trend=False):
-    z=panel[[x,y]].dropna()
-    ax.scatter(z[x],z[y],s=8,alpha=.15 if len(z)>1000 else .65,rasterized=True,color=COLORS['teal'])
+def plot_scatter(x,y,ax,panel,trend=False,cell_styles=None):
+    z=panel[[x,y,*(['grid_id'] if cell_styles is not None else [])]].dropna(subset=[x,y])
+    if cell_styles is None:
+        ax.scatter(z[x],z[y],s=8,alpha=.15 if len(z)>1000 else .65,rasterized=True,color=COLORS['teal'])
+    else:
+        for grid, points in z.groupby('grid_id', sort=True):
+            color, marker = cell_styles[grid]
+            ax.scatter(points[x], points[y], color=color, marker=marker, s=48, alpha=.8,
+                       edgecolors=COLORS['white'], linewidths=.4, rasterized=True)
     ax.set(xlabel=label(x)+' ['+unit(x)+']',ylabel=label(y)+' ['+unit(y)+']',title=f'n = {len(z):,} pares válidos')
     if y in COUNTS:
         ax.set_ylabel(ax.get_ylabel()+' · conteo observado sin ponderar')
@@ -274,6 +280,10 @@ def prepare_report_figure(fig, font_scale=1, axis_labelsize=None,
     from matplotlib.text import Text
     from matplotlib.legend import Legend
 
+    uniform_size = getattr(fig, '_eda_uniform_fontsize', None)
+    if uniform_size is not None:
+        font_scale = uniform_size / 9
+        axis_labelsize = tick_labelsize = legend_fontsize = uniform_size
     axis_labelsize = 11 * font_scale if axis_labelsize is None else axis_labelsize
     tick_labelsize = 10 * font_scale if tick_labelsize is None else tick_labelsize
     legend_fontsize = 10 * font_scale if legend_fontsize is None else legend_fontsize
@@ -300,7 +310,7 @@ def prepare_report_figure(fig, font_scale=1, axis_labelsize=None,
     fig.canvas.draw()
     for text in fig.findobj(match=Text):
         text.set_fontfamily('Arial')
-        text.set_fontsize(9 * font_scale)
+        text.set_fontsize(getattr(text, '_eda_fontsize', 9 * font_scale))
         text.set_color('black')
         text.set_alpha(1)
     # Los tamaños explícitos de cada constructor no deben anular este formato común.
@@ -379,6 +389,23 @@ def place_legends_below(fig, fontsize=19, gap_points=24):
     top = bottom - gap_points * scale
     available = fig.bbox.width * .94
     font = FontProperties(family='Arial', size=fontsize)
+    columns = getattr(fig, '_eda_legend_columns', None)
+    if columns:
+        # Una columna por variable, con título y sus series apiladas.
+        column_width = available / columns
+        wrap_width = max(12, int(column_width / (fontsize * scale * .52)) - 5)
+        for number, (title, handles, labels) in enumerate(groups):
+            legend = fig.legend(handles,
+                ['\n'.join(textwrap.wrap(label, wrap_width, break_long_words=False)) for label in labels],
+                title='\n'.join(textwrap.wrap(title, wrap_width, break_long_words=False)),
+                ncols=1, loc='upper center',
+                bbox_to_anchor=(.03 + (number + .5) * .94 / columns, top / fig.bbox.height),
+                bbox_transform=fig.transFigure, fontsize=fontsize, title_fontsize=fontsize,
+                frameon=False, borderaxespad=0, handlelength=2, labelcolor='black')
+            for text in [*legend.get_texts(), legend.get_title()]:
+                text.set_fontfamily('Arial')
+                text.set_color('black')
+        return
     # Agrupar horizontalmente hasta el ancho disponible; conservar títulos y textos.
     for title, handles, labels in groups:
         rows, row, width = [], [], 0

@@ -1,0 +1,56 @@
+﻿variable,transformacion,columna_original,columna_popw,spearman_original,spearman_popw,pares_validos,popw_igual_cero
+tmean_c,Original,tmean_c,tmean_c_popw,0.18714560771489117,0.238430220927877,24,1
+tmean_c,Lag 1,tmean_c_lag_1,tmean_c_lag_1_popw,0.07870609670252433,0.14148606516599294,24,1
+tmean_c,Lag 2,tmean_c_lag_2,tmean_c_lag_2_popw,0.10494146227003244,0.13362572821232668,24,1
+tmean_c,Lag 4,tmean_c_lag_4,tmean_c_lag_4_popw,0.12855329128078974,0.09519741421662488,24,1
+tmean_c,Media móvil 4,tmean_c_rolling_mean_4,tmean_c_rolling_mean_4_popw,0.08482768200160955,0.1572067390733255,24,1
+tmin_c,Original,tmin_c,tmin_c_popw,0.16091024214738306,0.2515307825173208,24,1
+tmin_c,Lag 1,tmin_c_lag_1,tmin_c_lag_1_popw,0.06996097484668828,0.18690134534273142,24,1
+tmin_c,Lag 2,tmin_c_lag_2,tmin_c_lag_2_popw,0.10494146227003244,0.1502197728922888,24,1
+tmin_c,Lag 4,tmin_c_lag_4,tmin_c_lag_4_popw,0.12505524253845532,0.0943240434439953,24,1
+tmin_c,Media móvil 4,tmin_c_rolling_mean_4,tmin_c_rolling_mean_4_popw,0.07958060888810793,0.1764208960711764,24,1
+tmax_c,Original,tmax_c,tmax_c_popw,0.18277304678697315,0.21746932238476693,24,1
+tmax_c,Lag 1,tmax_c_lag_1,tmax_c_lag_1_popw,0.07695707233135712,0.12052516662288289,24,1
+tmax_c,Lag 2,tmax_c_lag_2,tmax_c_lag_2_popw,0.10494146227003244,0.10917134657869826,24,1
+tmax_c,Lag 4,tmax_c_lag_4,tmax_c_lag_4_popw,0.12680426690962252,0.07598325721877398,24,1
+tmax_c,Media móvil 4,tmax_c_rolling_mean_4,tmax_c_rolling_mean_4_popw,0.09881987697094721,0.15109314366491838,24,1
+rh_mean,Original,rh_mean,rh_mean_popw,-0.20463585142656324,-0.08035011108192192,24,1
+rh_mean,Lag 1,rh_mean_lag_1,rh_mean_lag_1_popw,-0.16178475433296668,-0.09956426807977281,24,1
+rh_mean,Lag 2,rh_mean_lag_2,rh_mean_lag_2_popw,-0.17927499804463876,-0.06986966181036688,24,1
+rh_mean,Lag 4,rh_mean_lag_4,rh_mean_lag_4_popw,-0.17315341274555351,-0.09694415576188406,24,1
+rh_mean,Media móvil 4,rh_mean_rolling_mean_4,rh_mean_rolling_mean_4_popw,-0.12855329128078974,-0.11179145889658702,24,1
+rh_min,Original,rh_min,rh_min_popw,-0.2553575581904123,-0.07772999876403316,24,1
+rh_min,Lag 1,rh_min_lag_1,rh_min_lag_1_popw,-0.10581597445561604,-0.07248977412825565,24,1
+rh_min,Lag 2,rh_min_lag_2,rh_min_lag_2_popw,-0.1950162173851436,-0.06637617871984854,24,1
+rh_min,Lag 4,rh_min_lag_4,rh_min_lag_4_popw,-0.21163194891123208,-0.08995718958084736,24,1
+rh_min,Media móvil 4,rh_min_rolling_mean_4,rh_min_rolling_mean_4_popw,-0.15478865684829785,-0.10305775117029116,24,1
+rh_max,Original,rh_max,rh_max_popw,-0.18364755897255677,-0.07423651567351482,24,1
+rh_max,Lag 1,rh_max_lag_1,rh_max_lag_1_popw,-0.24398889977782542,-0.12925887434917874,24,1
+rh_max,Lag 2,rh_max_lag_2,rh_max_lag_2_popw,-0.236118290107573,-0.07248977412825565,24,1
+rh_max,Lag 4,rh_max_lag_4,rh_max_lag_4_popw,-0.07433353577460632,-0.010480449271555033,24,1
+rh_max,Media móvil 4,rh_max_rolling_mean_4,rh_max_rolling_mean_4_popw,-0.236118290107573,-0.09519741421662488,24,1
+tp_sum,Original,tp_sum,tp_sum_popw,-0.3340636548929366,-0.16070022216384383,24,1
+tp_sum,Lag 1,tp_sum_lag_1,tp_sum_lag_1_popw,-0.30170670402634325,-0.12227190816814205,24,1
+tp_sum,Lag 2,tp_sum_lag_2,tp_sum_lag_2_popw,-0.33144011833618575,-0.10742460503343909,24,1
+tp_sum,Lag 4,tp_sum_lag_4,tp_sum_lag_4_popw,-0.008745121855836036,0.12139853739551247,24,1
+tp_sum,Media móvil 4,tp_sum_rolling_mean_4,tp_sum_rolling_mean_4_popw,-0.36642060575952995,-0.05938921253881185,24,1
+ndvi_mean,Original,ndvi_mean,ndvi_mean_popw,-0.3734471982989769,-0.09257730189873613,24,1
+ndvi_mean,Lag 1,ndvi_mean_lag_1,ndvi_mean_lag_1_popw,-0.39825707231909124,-0.06113595408407103,24,1
+ndvi_mean,Lag 2,ndvi_mean_lag_2,ndvi_mean_lag_2_popw,-0.37292931991283323,-0.04454190940410889,24,1
+ndvi_mean,Lag 4,ndvi_mean_lag_4,ndvi_mean_lag_4_popw,-0.3423613428707977,-0.03318808935992427,24,1
+ndvi_mean,Media móvil 4,ndvi_mean_rolling_mean_4,ndvi_mean_rolling_mean_4_popw,-0.2978194334666889,-0.04104842631359055,24,1
+ndvi_max,Original,ndvi_max,ndvi_max_popw,-0.34724037736571534,-0.07860336953666275,24,1
+ndvi_max,Lag 1,ndvi_max_lag_1,ndvi_max_lag_1_popw,-0.3965103307738321,-0.10917134657869826,24,1
+ndvi_max,Lag 2,ndvi_max_lag_2,ndvi_max_lag_2_popw,-0.3563352752328711,-0.07685662799140358,24,1
+ndvi_max,Lag 4,ndvi_max_lag_4,ndvi_max_lag_4_popw,-0.21484921006687818,-0.07074303258299647,24,1
+ndvi_max,Media móvil 4,ndvi_max_rolling_mean_4,ndvi_max_rolling_mean_4_popw,-0.41223100468116464,-0.09083056035347695,24,1
+ndvi_min,Original,ndvi_min,ndvi_min_popw,0.4887572104053276,0.09519741421662488,24,1
+ndvi_min,Lag 1,ndvi_min_lag_1,ndvi_min_lag_1_popw,0.39825707231909124,0.08297022339981068,24,1
+ndvi_min,Lag 2,ndvi_min_lag_2,ndvi_min_lag_2_popw,0.3205270735550581,0.0052402246357775165,24,1
+ndvi_min,Lag 4,ndvi_min_lag_4,ndvi_min_lag_4_popw,0.3519684213697232,0.04890876326725682,24,1
+ndvi_min,Media móvil 4,ndvi_min_rolling_mean_4,ndvi_min_rolling_mean_4_popw,0.4707468464473469,0.056769100220923095,24,1
+ndvi_std,Original,ndvi_std,ndvi_std_popw,0.2596273765539519,0.2909022255420938,24,7
+ndvi_std,Lag 1,ndvi_std_lag_1,ndvi_std_lag_1_popw,0.21403508771929824,0.27898941819526357,24,6
+ndvi_std,Lag 2,ndvi_std_lag_2,ndvi_std_lag_2_popw,0.2573310318252418,0.2824561403508772,24,5
+ndvi_std,Lag 4,ndvi_std_lag_4,ndvi_std_lag_4_popw,-0.008771929824561403,-0.056765985721118295,24,6
+ndvi_std,Media móvil 4,ndvi_std_rolling_mean_4,ndvi_std_rolling_mean_4_popw,0.2943259503761705,0.28821235496776343,24,1

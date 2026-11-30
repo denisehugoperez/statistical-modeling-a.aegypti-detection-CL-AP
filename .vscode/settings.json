@@ -1,0 +1,7 @@
+{
+    "python.defaultInterpreterPath": "C:\\Code tesis\\venv\\Scripts\\python.exe",
+    "python-envs.workspaceSearchPaths": [
+        "./**/.venv",
+        "../Code tesis/venv"
+    ]
+}

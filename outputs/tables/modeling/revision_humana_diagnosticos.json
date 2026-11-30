@@ -1,0 +1,44 @@
+{
+  "candidatas": {
+    "Poisson": null,
+    "NB1": null,
+    "NB2": null
+  },
+  "revision_rama": {
+    "Poisson": {
+      "estado": null,
+      "clasificacion": null,
+      "justificacion": "",
+      "incidencias_resueltas": false,
+      "exclusiones_dominios": []
+    },
+    "NB1": {
+      "estado": null,
+      "clasificacion": null,
+      "justificacion": "",
+      "incidencias_resueltas": false,
+      "exclusiones_dominios": []
+    },
+    "NB2": {
+      "estado": null,
+      "clasificacion": null,
+      "justificacion": "",
+      "incidencias_resueltas": false,
+      "exclusiones_dominios": []
+    }
+  },
+  "incidencias": {
+    "Poisson": [],
+    "NB1": [
+      "Representantes incompletos por empates o fallos.",
+      "No puede construirse matriz completa: representantes pendientes."
+    ],
+    "NB2": [
+      "Perfiles superiores al libre por más de la tolerancia: revisar búsqueda."
+    ]
+  },
+  "aprobacion_stepwise_exploratorio": {
+    "NB1": true,
+    "NB2": true
+  }
+}

@@ -1,0 +1,62 @@
+﻿,media,sd,n_nulos,n_no_finitos,unidad,constante
+elevation_min,71.20833333333333,182.6157119852749,0,0,m,False
+elevation_mean,127.42704640339385,183.31616091087452,0,0,m,False
+elevation_max,220.375,203.59085042064146,0,0,m,False
+population,14722.352010475364,13173.816366737106,0,0,personas,False
+epiweek_sin,0.6346118360375302,0.4745680770617534,0,0,no aplica,False
+epiweek_cos,-0.07427746309993473,0.6054220150196243,0,0,no aplica,False
+tmean_c_popw,1.8627591280836941,1.6366866624662255,0,0,°C × peso de celda,False
+tmin_c_popw,1.8081086942615041,1.5884992494243813,0,0,°C × peso de celda,False
+tmax_c_popw,1.9162172452715698,1.6829024973843478,0,0,°C × peso de celda,False
+rh_mean_popw,8.206106864593075,7.4850590109724475,0,0,% × peso de celda,False
+rh_min_popw,7.986758558633937,7.320820806003778,0,0,% × peso de celda,False
+rh_max_popw,8.412486482510717,7.643990991435812,0,0,% × peso de celda,False
+tp_sum_popw,0.0006871221570760528,0.0010609396468761027,0,0,m × peso de celda,False
+ndvi_mean_popw,0.004368997841244917,0.004681803185975268,0,0,adimensional × peso de celda,False
+ndvi_max_popw,0.06115706428690967,0.05668752486939903,0,0,adimensional × peso de celda,False
+ndvi_min_popw,-0.02733201432181526,0.03700603245989483,0,0,adimensional × peso de celda,False
+ndvi_std_popw,0.0003887481889419038,0.000525035196961799,0,0,adimensional × peso de celda,False
+tmean_c_lag_1_popw,1.919312447133868,1.6904496173048544,0,0,°C × peso de celda,False
+tmean_c_lag_2_popw,1.9840681322223137,1.7490808479001694,0,0,°C × peso de celda,False
+tmean_c_lag_4_popw,2.0815755980038824,1.8437568007140495,0,0,°C × peso de celda,False
+tmean_c_rolling_mean_4_popw,1.9519027867181038,1.718358759076369,0,0,°C × peso de celda,False
+tmin_c_lag_1_popw,1.8629494031118867,1.6402534039775671,0,0,°C × peso de celda,False
+tmin_c_lag_2_popw,1.9242620213133848,1.6947333368145454,0,0,°C × peso de celda,False
+tmin_c_lag_4_popw,2.0182525860877427,1.7870199128054083,0,0,°C × peso de celda,False
+tmin_c_rolling_mean_4_popw,1.8930941169294924,1.666393099365816,0,0,°C × peso de celda,False
+tmax_c_lag_1_popw,1.9773968431356497,1.7422547585339263,0,0,°C × peso de celda,False
+tmax_c_lag_2_popw,2.0415382879870925,1.8007496178042959,0,0,°C × peso de celda,False
+tmax_c_lag_4_popw,2.139810248087285,1.8968985336804909,0,0,°C × peso de celda,False
+tmax_c_rolling_mean_4_popw,2.010541844979298,1.7704174533963744,0,0,°C × peso de celda,False
+rh_mean_lag_1_popw,8.106084217816147,7.391181918681033,0,0,% × peso de celda,False
+rh_mean_lag_2_popw,7.990908782011926,7.254570142750335,0,0,% × peso de celda,False
+rh_mean_lag_4_popw,7.834837491218675,7.074421575249913,0,0,% × peso de celda,False
+rh_mean_rolling_mean_4_popw,8.061259789308645,7.33083637676521,0,0,% × peso de celda,False
+rh_min_lag_1_popw,7.868890751050592,7.209883265089493,0,0,% × peso de celda,False
+rh_min_lag_2_popw,7.73420278378617,7.036969661921671,0,0,% × peso de celda,False
+rh_min_lag_4_popw,7.531503758547795,6.809767823111923,0,0,% × peso de celda,False
+rh_min_rolling_mean_4_popw,7.815896076633828,7.1308536667925635,0,0,% × peso de celda,False
+rh_max_lag_1_popw,8.338121849695701,7.571559047598846,0,0,% × peso de celda,False
+rh_max_lag_2_popw,8.25572955168445,7.4766701436912495,0,0,% × peso de celda,False
+rh_max_lag_4_popw,8.159249082371836,7.357125937140755,0,0,% × peso de celda,False
+rh_max_rolling_mean_4_popw,8.300219180308554,7.524253011670585,0,0,% × peso de celda,False
+tp_sum_lag_1_popw,0.0006389588735229066,0.0011134638290422635,0,0,m × peso de celda,False
+tp_sum_lag_2_popw,0.0005046821227969442,0.0008480151541673556,0,0,m × peso de celda,False
+tp_sum_lag_4_popw,0.00040678362115382035,0.0006298907031469699,0,0,m × peso de celda,False
+tp_sum_rolling_mean_4_popw,0.0005687952061998684,0.0008309755377959473,0,0,m × peso de celda,False
+ndvi_mean_lag_1_popw,0.004346618074892211,0.0046230852546124785,0,0,adimensional × peso de celda,False
+ndvi_mean_lag_2_popw,0.004357778535534293,0.004641471883877669,0,0,adimensional × peso de celda,False
+ndvi_mean_lag_4_popw,0.004210446292662477,0.004596583222029936,0,0,adimensional × peso de celda,False
+ndvi_mean_rolling_mean_4_popw,0.004344328319763595,0.004611204316010189,0,0,adimensional × peso de celda,False
+ndvi_max_lag_1_popw,0.061450927158926145,0.056663427656698524,0,0,adimensional × peso de celda,False
+ndvi_max_lag_2_popw,0.06132010609240993,0.056347439305717034,0,0,adimensional × peso de celda,False
+ndvi_max_lag_4_popw,0.0602202320436614,0.05643953338658529,0,0,adimensional × peso de celda,False
+ndvi_max_rolling_mean_4_popw,0.061209782326640656,0.056317317150961804,0,0,adimensional × peso de celda,False
+ndvi_min_lag_1_popw,-0.027837190936969052,0.03950560108834833,0,0,adimensional × peso de celda,False
+ndvi_min_lag_2_popw,-0.02942891358112497,0.0420394140128481,0,0,adimensional × peso de celda,False
+ndvi_min_lag_4_popw,-0.030600542626746816,0.04886194054659677,0,0,adimensional × peso de celda,False
+ndvi_min_rolling_mean_4_popw,-0.028656691415796142,0.04030717947543506,0,0,adimensional × peso de celda,False
+ndvi_std_lag_1_popw,0.00039918552506923254,0.0005335565366228171,0,0,adimensional × peso de celda,False
+ndvi_std_lag_2_popw,0.0004499204064585432,0.0005504918466476175,0,0,adimensional × peso de celda,False
+ndvi_std_lag_4_popw,0.0005660263987756061,0.0006798173397795812,0,0,adimensional × peso de celda,False
+ndvi_std_rolling_mean_4_popw,0.0004318360122888289,0.0004891288266379886,0,0,adimensional × peso de celda,False

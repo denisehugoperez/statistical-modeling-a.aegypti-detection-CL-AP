@@ -203,6 +203,16 @@ def population_panels(LABELS, RESPONSE, calendar, finding_weeks, panel, plan_out
     save_show(fig_climate, 'series_temporales', climate_name, [*climate_columns, RESPONSE])
 
 
+def season_bands(ax, calendar):
+    """Tramos estacionales de igual grosor, pegados al borde inferior."""
+    transform = ax.get_xaxis_transform() + ScaledTranslation(
+        0, 9 / 72, ax.figure.dpi_scale_trans)
+    for _, run in calendar.groupby(calendar.season.ne(calendar.season.shift()).cumsum()):
+        ax.plot([run.epiweek.min() - .5, run.epiweek.max() + .5], [0, 0],
+                transform=transform, color=SEASON_COLORS[run.season.iloc[0]],
+                linewidth=18, alpha=.45, solid_capstyle='butt', zorder=0)
+
+
 def regional_population_comparison(LABELS, calendar, year, weighted, unweighted,
                                    table, plan_output, save_show, unit, finding_weeks):
     """Compara medias regionales ya calculadas, sin reagregar ni ponderar."""
@@ -224,14 +234,7 @@ def regional_population_comparison(LABELS, calendar, year, weighted, unweighted,
 
     fig, axes = plt.subplots(4, 1, figsize=(19, 14), sharex=True, layout='constrained')
     for ax, base in zip(axes, bases):
-        # Tramos horizontales de igual grosor, pegados al borde inferior del panel.
-        season_transform = ax.get_xaxis_transform() + ScaledTranslation(
-            0, 9 / 72, fig.dpi_scale_trans
-        )
-        for _, run in calendar.groupby(calendar.season.ne(calendar.season.shift()).cumsum()):
-            ax.plot([run.epiweek.min() - .5, run.epiweek.max() + .5], [0, 0],
-                    transform=season_transform, color=SEASON_COLORS[run.season.iloc[0]],
-                    linewidth=18, alpha=.45, solid_capstyle='butt', zorder=0)
+        season_bands(ax, calendar)
         for week in finding_weeks:
             ax.axvline(week, color=EVENT_COLORS['hallazgos'], linestyle=(0, (5, 3)),
                        linewidth=1.4, alpha=.6, zorder=1)
@@ -342,10 +345,13 @@ def environmental_lags(LABELS, RESPONSE, calendar, inventory, panel, plan_output
         save_show(fig, 'series_temporales', name, columns)
 
 
-def temporal_axes(ax, calendar, finding_weeks=(), case_weeks=(), events=True):
-    for _, run in calendar.groupby(calendar.season.ne(calendar.season.shift()).cumsum()):
-        ax.axvspan(run.epiweek.min()-.5, run.epiweek.max()+.5,
-                   color=SEASON_COLORS[run.season.iloc[0]], alpha=.30, zorder=0)
+def temporal_axes(ax, calendar, finding_weeks=(), case_weeks=(), events=True, bands=False):
+    if bands:
+        season_bands(ax, calendar)
+    else:
+        for _, run in calendar.groupby(calendar.season.ne(calendar.season.shift()).cumsum()):
+            ax.axvspan(run.epiweek.min()-.5, run.epiweek.max()+.5,
+                       color=SEASON_COLORS[run.season.iloc[0]], alpha=.30, zorder=0)
     if events:
         for week in finding_weeks:
             ax.axvline(week, color=EVENT_COLORS['hallazgos'], linestyle='--', alpha=.5, zorder=1)
@@ -364,7 +370,7 @@ def local_cell_figures(LABELS, RESPONSE, calendar, panel, geo, plan_output, save
     for grid in panel.loc[panel[RESPONSE].gt(0),'grid_id'].drop_duplicates():
         local=panel.loc[panel.grid_id.eq(grid)].set_index('epiweek').reindex(calendar.epiweek)
         fig,axes=plt.subplots(5,1,figsize=(19,15),sharex=True,layout='constrained')
-        for ax in axes: temporal_axes(ax,calendar,events=False)
+        for ax in axes: temporal_axes(ax,calendar,events=False,bands=True)
         local_weeks=local.index[local[RESPONSE].gt(0)]
         for ax in axes:
             for week in local_weeks:
@@ -377,6 +383,9 @@ def local_cell_figures(LABELS, RESPONSE, calendar, panel, geo, plan_output, save
             ax.set_ylabel(f'{LABELS[base]} ({unit(base)})',fontsize=12)
         axes[-1].set_xlabel('Semana epidemiológica 2024',fontsize=13)
         fig.suptitle(f'Hallazgos y ambiente local · celda {grid}\nValor local sin ponderar por población · hallazgos sin ponderar',fontsize=18)
+        fig.legend(handles=[Line2D([], [], color=SEASON_COLORS[season], linewidth=18,
+            alpha=.45, label=season) for season in calendar.season.drop_duplicates()],
+            title='Estaciones (períodos)', frameon=False)
         name=f'celda_{grid}_hallazgos_ambiente_2024'
         table(local[[RESPONSE,*local_bases]],name+'_series',index=True)
         plan_output('series_temporales',name,[RESPONSE,*local_bases])
@@ -384,21 +393,19 @@ def local_cell_figures(LABELS, RESPONSE, calendar, panel, geo, plan_output, save
 
         selected = geo.loc[geo.grid_id.eq(grid)]
         fig_map, ax_map = plt.subplots(figsize=(9, 11), layout='constrained')
-        fig_map.patch.set_facecolor(COLORS['white'])
+        fig_map._eda_transparent = True
+        fig_map._eda_font_scale = 19 / 9  # El exportador aplica 9 pt × escala a las anotaciones.
         geo.plot(ax=ax_map, color=COLORS['pale_cyan'], edgecolor=COLORS['white'], linewidth=.15)
         selected.plot(ax=ax_map, color=COLORS['dark_purple'],
                       edgecolor=COLORS['dark_purple'], linewidth=1.2, zorder=3)
         center = selected.geometry.iloc[0].representative_point()
         ax_map.annotate(f'Celda {grid}', xy=(center.x, center.y), xytext=(35, 25),
-                        textcoords='offset points', fontsize=12, color=COLORS['dark_purple'],
+                        textcoords='offset points', fontsize=19, fontfamily='Arial', color=COLORS['dark_purple'],
                         arrowprops=dict(arrowstyle='->', color=COLORS['dark_purple'], linewidth=1.2),
-                        bbox=dict(facecolor=COLORS['white'], edgecolor='none', alpha=.9))
+                        bbox=dict(facecolor='none', edgecolor='none'))
         ax_map.set_title(f'Ubicación de la celda {grid} en la región',
                          fontsize=16, color=COLORS['dark_purple'])
         ax_map.set_axis_off()
-        ax_map.legend(handles=[Patch(facecolor=COLORS['dark_purple'], label='Celda analizada'),
-                               Patch(facecolor=COLORS['pale_cyan'], label='Resto de la grilla regional')],
-                      loc='lower left', frameon=False, fontsize=11)
         map_name = f'celda_{grid}_ubicacion_regional_2024'
         plan_output('series_temporales', map_name, ['grid_id'])
         save_show(fig_map, 'series_temporales', map_name, ['grid_id'])
@@ -419,15 +426,16 @@ def rolling_figures(LABELS, calendar, finding_weeks, case_weeks, regional, plan_
     # 7: originales y medias móviles de 4 SE ya existentes, en unidades originales.
     roll_bases=['tmean_c','rh_mean','tp_sum','ndvi_mean','ndvi_max']
     fig,axes=plt.subplots(5,1,figsize=(19,15),sharex=True,layout='constrained')
+    fig._eda_legend_columns = 5
     roll_columns=[]
     for ax,base in zip(axes,roll_bases):
-        temporal_axes(ax,calendar,finding_weeks,case_weeks)
+        temporal_axes(ax,calendar,finding_weeks,case_weeks,bands=True)
         ax.plot(calendar.epiweek,temporal_mean(base),color=ENVIRONMENT_COLORS[base],
                 linewidth=1.8,linestyle='-',label='Serie semanal popw')
         ax.plot(calendar.epiweek,temporal_mean(base,'_rolling_mean_4'),color=COLORS['charcoal'],
                 linewidth=2.4,linestyle='-',label='Media móvil popw · 4 SE')
         ax.set_ylabel(f'{LABELS[base]} ({unit(base)})',fontsize=12)
-        ax.legend(ncols=2,fontsize=12)
+        ax.legend(title=LABELS[base],fontsize=12)
         if base == 'ndvi_max':
             ax.set_ylabel(ax.get_ylabel()+'\nMedia de máximos por celda', fontsize=12)
         roll_columns.extend([temporal_column(base),temporal_column(base,'_rolling_mean_4')])

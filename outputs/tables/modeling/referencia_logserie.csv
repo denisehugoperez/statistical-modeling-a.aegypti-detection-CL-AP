@@ -1,0 +1,5 @@
+﻿tau,theta,alpha_equivalente,log_verosimilitud,media_ajustada,convergencia,n_parametros,bracket_inicial,xtol,maxiter,incidencias,advertencias,n_observaciones,tau_explorado_min,tau_explorado_max,nit,nfev,mensaje,diferencia_media_observada,gradiente_tau,llf_scipy_region_segura,diferencia_llf_scipy,media_scipy_region_segura,fuente
+6.953642920058332,0.9990457621638715,1046.9567694121408,-119.0923562980187,150.541674385943,True,1,"[-2.0, 2.0]",1e-10,500,,,24,-2.0,18.944272100623998,22,27,"
+Optimization terminated successfully;
+The returned value satisfies the termination criteria
+(using xtol = 1e-10 )",7.71927633991254e-06,-1.767846140587892e-07,-119.09235629801871,-1.4210854715202004e-14,150.54167438594024,data\processed\integrated\analytical_grid_week_2024_lags_n_rolls_popw.parquet

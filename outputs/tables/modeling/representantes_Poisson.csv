@@ -1,0 +1,7 @@
+﻿modelo,dominio,representante,AIC,estado
+Poisson,temperatura,tmin_c_popw,7459.5621348507975,seleccionado
+Poisson,humedad,rh_max_lag_4_popw,9871.966067083964,seleccionado
+Poisson,precipitacion,tp_sum_lag_2_popw,9594.824637966241,seleccionado
+Poisson,nivel_vegetacion,ndvi_max_lag_2_popw,10342.612420857315,seleccionado
+Poisson,variabilidad_vegetacion,ndvi_std_popw,1754.6053729351897,seleccionado
+Poisson,altitud,elevation_max,10390.797962276836,seleccionado

@@ -87,3 +87,27 @@ Productos anteriores: `analytical_grid_week_2024_lags_n_rolls.parquet` queda obs
 Consumidores fuera del alcance: `notebooks/03_eda/eda.ipynb` conserva la ruta final y requiere regeneración de resultados tras la ejecución manual de integración. `src/eda_common.py` agrega variables mediante medias/sumas simples (incluida precipitación) y trata `reporting_centers` como conteo; revisar su uso regional si se adopta el nuevo producto regional, sin confundir contribuciones por celda con medias ponderadas. `notebooks/04_modeling/NB_model.ipynb` mantiene una lectura compatible de la constante final y selecciona columnas `_popw`, pero sus salidas anteriores deben revisarse sobre los productos regenerados; no se modificó ni ejecutó modelamiento.
 
 Validación de esta entrega: lectura de JSON y análisis estático de sintaxis Python, rutas y correspondencias de columnas, conservación de celdas existentes y comprobación de tamaño/fecha de modificación de todos los parquets antes y después. Los nombres ambientales se contrastaron con los metadatos pandas almacenados en los pies de los parquets ambiental limpio e integrado. No se ejecutaron notebooks, celdas ni scripts del pipeline; las comprobaciones numéricas incorporadas se ejecutarán cuando Denise corra `01` → `02` → `03` manualmente. Los nuevos productos siguen pendientes de generación.
+
+## Modelamiento vigente — 30 de noviembre de 2026
+
+Este apartado sustituye únicamente las descripciones históricas de selección
+para modelamiento (incluida la elegibilidad anterior de Köppen), sin actualizar
+el estado de ejecución de preparación, integración o EDA.
+
+`notebooks/04_modeling/modeling.ipynb` lee la ruta final de grilla y la matriz
+Spearman trazable de `EDA_TABLES`, sin consumir las auditorías históricas de
+selección de lags ni de reducción global. Son 61 candidatas aprobadas: seis
+dominios (58 opciones en total), población y seno/coseno independientes; Köppen
+está excluido. Cada familia truncada elige sus propios representantes por AIC
+individual, y el notebook pausa en 4.5 antes de la decisión manual de candidatas
+para stepwise. Su continuación NB1/NB2 está aprobada como exploratoria, sin
+aprobar listas ni la exclusión propuesta de nivel de vegetación NB1.
+`src/modeling.py` comparte multistart, tolerancia técnica de llf total 1e-3 y
+perfiles NB1/NB2. La sección 5.4 conserva diagnósticos finales; 5.5 requiere
+una autorización interpretativa independiente por rama antes de 6–7. Se añaden
+solo tablas/PDF de perfiles y revisión final en los destinos existentes,
+sin generar un panel nuevo ni cambiar dependencias de preparación/EDA.
+
+No se ejecutó el pipeline ni se sobrescribieron sus productos en esta edición.
+Se conservan las rutas de salida compatibles. Especificación, dependencias,
+productos pendientes y límites en [modelamiento por dominios](modelamiento_dominios.md).

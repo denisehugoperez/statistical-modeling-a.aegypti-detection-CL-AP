@@ -1,0 +1,21 @@
+﻿variable_ambiental,transformacion_temporal,columna_original,spearman,pares_validos
+tmean_c,Original,tmean_c_popw,0.3533059736495906,18
+tmean_c,Lag 1,tmean_c_lag_1_popw,0.2117769725092575,18
+tmean_c,Lag 2,tmean_c_lag_2_popw,0.31921504636761255,18
+tmean_c,Lag 4,tmean_c_lag_4_popw,0.5103308508271864,18
+tmean_c,Media móvil 4,tmean_c_rolling_mean_4_popw,0.30785140394028654,18
+rh_mean,Original,rh_mean_popw,-0.21694226452167842,18
+rh_mean,Lag 1,rh_mean_lag_1_popw,-0.3006199951228973,18
+rh_mean,Lag 2,rh_mean_lag_2_popw,-0.34504150642971715,18
+rh_mean,Lag 4,rh_mean_lag_4_popw,-0.2365703741688779,18
+rh_mean,Media móvil 4,rh_mean_rolling_mean_4_popw,-0.23966954937633045,18
+tp_sum,Original,tp_sum_popw,-0.4059919521762839,18
+tp_sum,Lag 1,tp_sum_lag_1_popw,-0.41425641939615737,18
+tp_sum,Lag 2,tp_sum_lag_2_popw,-0.423553945018515,18
+tp_sum,Lag 4,tp_sum_lag_4_popw,0.3171489295626442,18
+tp_sum,Media móvil 4,tp_sum_rolling_mean_4_popw,-0.26446295103595086,18
+ndvi_mean,Original,ndvi_mean_popw,-0.14462817634778563,18
+ndvi_mean,Lag 1,ndvi_mean_lag_1_popw,-0.24070260777881464,18
+ndvi_mean,Lag 2,ndvi_mean_lag_2_popw,-0.34710762323468547,18
+ndvi_mean,Lag 4,ndvi_mean_lag_4_popw,-0.4090911273837365,18
+ndvi_mean,Media móvil 4,ndvi_mean_rolling_mean_4_popw,-0.19214886286205804,18
