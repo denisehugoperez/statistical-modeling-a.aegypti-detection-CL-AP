@@ -1,0 +1,7 @@
+﻿orden_procesamiento,variable_1,variable_2,rho_spearman,abs_rho,unidad_1,unidad_2,AIC_1,AIC_2,conservada,eliminada,motivo,estado,version_predictores,modelo
+0,dominio humedad,,,,dominio humedad,,244.1809473668516,242.1847138347881,,,AIC_u >= AIC_0: no compensa su penalización frente al solo intercepto.,sin aporte individual,popw,NB1
+0,dominio precipitacion,,,,dominio precipitacion,,244.02767519795478,242.1847138347881,,,AIC_u >= AIC_0: no compensa su penalización frente al solo intercepto.,sin aporte individual,popw,NB1
+0,dominio nivel_vegetacion,,,,dominio nivel_vegetacion,,244.184713494405,242.1847138347881,,,AIC_u >= AIC_0: no compensa su penalización frente al solo intercepto.,sin aporte individual,popw,NB1
+0,dominio altitud,,,,dominio altitud,,243.61416079088616,242.1847138347881,,,AIC_u >= AIC_0: no compensa su penalización frente al solo intercepto.,sin aporte individual,popw,NB1
+0,population,,,,population,,244.16300260093448,242.1847138347881,,,AIC_u >= AIC_0: no compensa su penalización frente al solo intercepto.,sin aporte individual,popw,NB1
+0,estacional,,,,estacional,,246.18471525307152,242.1847138347881,,,AIC_u >= AIC_0: no compensa su penalización frente al solo intercepto.,sin aporte individual,popw,NB1

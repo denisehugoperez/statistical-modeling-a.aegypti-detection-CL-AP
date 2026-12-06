@@ -1,7 +1,0 @@
-﻿modelo,dominio,representante,AIC,estado
-NB2,temperatura,tmin_c_popw,238.4998673436747,seleccionado
-NB2,humedad,rh_max_lag_4_popw,240.38717732153484,seleccionado
-NB2,precipitacion,tp_sum_lag_4_popw,240.45365526492282,seleccionado
-NB2,nivel_vegetacion,ndvi_max_lag_2_popw,241.05429015489872,seleccionado
-NB2,variabilidad_vegetacion,ndvi_std_popw,231.4667557728166,seleccionado
-NB2,altitud,elevation_max,234.97608887901666,seleccionado

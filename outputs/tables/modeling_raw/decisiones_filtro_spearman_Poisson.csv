@@ -1,0 +1,6 @@
+﻿orden_procesamiento,variable_1,variable_2,rho_spearman,abs_rho,unidad_1,unidad_2,AIC_1,AIC_2,conservada,eliminada,motivo,estado,version_predictores,modelo
+1,rh_max_lag_1,epiweek_cos,-0.8997384481255449,0.8997384481255449,rh_max_lag_1,estacional,9340.592181272896,7293.109054125169,estacional,rh_max_lag_1,Menor AIC válido de la unidad.,resuelto,raw,Poisson
+2,rh_max_lag_1,tp_sum_lag_1,0.8012205754141238,0.8012205754141238,rh_max_lag_1,tp_sum_lag_1,9340.592181272896,7978.376690238553,,,No se comparan ni recuperan unidades retiradas.,omitido por eliminación previa,raw,Poisson
+3,ndvi_mean_lag_4,elevation_max,-0.7665087726647732,0.7665087726647732,ndvi_mean_lag_4,elevation_max,5025.8730454393735,10390.797962276836,ndvi_mean_lag_4,elevation_max,Menor AIC válido de la unidad.,resuelto,raw,Poisson
+4,tmax_c_lag_2,epiweek_sin,0.7447646814494088,0.7447646814494088,tmax_c_lag_2,estacional,6866.562472704969,7293.109054125169,tmax_c_lag_2,estacional,Menor AIC válido de la unidad.,resuelto,raw,Poisson
+5,tp_sum_lag_1,epiweek_cos,-0.7201394943330427,0.7201394943330427,tp_sum_lag_1,estacional,7978.376690238553,7293.109054125169,,,No se comparan ni recuperan unidades retiradas.,omitido por eliminación previa,raw,Poisson

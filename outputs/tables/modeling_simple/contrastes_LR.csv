@@ -1,0 +1,9 @@
+﻿version,distribucion,contraste,reducido,completo,llf_reducido,llf_completo,LR,gl,p_chi2_nominal,estado,motivo,regularidad
+popw,NB1,N | T,M_T,M_TN,-116.34271564289354,-107.51694977456648,17.651531736654107,1,2.6530152914051957e-05,p nominal,,no comprobada exhaustivamente
+popw,NB1,T | N,M_N,M_TN,-108.03439780683493,-107.51694977456648,1.0348960645368948,1,0.3090114905381006,p nominal,,no comprobada exhaustivamente
+popw,NB2,N | T,M_T,M_TN,-116.24993367183735,-112.57872227231445,7.342422799045806,1,0.006734601132819744,p nominal,,no comprobada exhaustivamente
+popw,NB2,T | N,M_N,M_TN,-112.7333778864083,-112.57872227231445,0.30931122818770973,1,0.5781031510632655,p nominal,,no comprobada exhaustivamente
+raw,NB1,N | T,M_T,M_TN,-119.04160690425141,-108.11581600211392,21.851581804274986,1,,NA,combinación con solución degenerada o de borde (sección 5),no comprobada exhaustivamente
+raw,NB1,T | N,M_N,M_TN,-108.24144674586984,-108.11581600211392,0.2512614875118402,1,,NA,combinación con solución degenerada o de borde (sección 5),no comprobada exhaustivamente
+raw,NB2,N | T,M_T,M_TN,-115.22319062004661,-113.97777649367143,2.4908282527503616,1,0.1145114477160395,p nominal,,no comprobada exhaustivamente
+raw,NB2,T | N,M_N,M_TN,-114.96465529726625,-113.97777649367143,1.9737576071896399,1,0.1600495774047322,p nominal,,no comprobada exhaustivamente

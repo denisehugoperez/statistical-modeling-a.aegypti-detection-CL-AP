@@ -1,0 +1,7 @@
+﻿modelo,dominio,representante,AIC,estado,candidatas_empatadas
+Poisson,temperatura,tmax_c_lag_2,6866.562472704969,seleccionado,
+Poisson,humedad,rh_max_lag_1,9340.592181272896,seleccionado,
+Poisson,precipitacion,tp_sum_lag_1,7978.376690238553,seleccionado,
+Poisson,nivel_vegetacion,ndvi_mean_lag_4,5025.8730454393735,seleccionado,
+Poisson,variabilidad_vegetacion,ndvi_std,3680.8765386031337,seleccionado,
+Poisson,altitud,elevation_max,10390.797962276836,seleccionado,

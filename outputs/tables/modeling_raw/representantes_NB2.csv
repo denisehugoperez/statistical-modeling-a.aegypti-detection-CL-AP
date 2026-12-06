@@ -1,0 +1,7 @@
+﻿modelo,dominio,representante,AIC,estado,candidatas_empatadas
+NB2,temperatura,tmin_c,236.44638124009322,seleccionado,
+NB2,humedad,rh_mean,238.63700270941794,seleccionado,
+NB2,precipitacion,tp_sum,238.63860872005034,seleccionado,
+NB2,nivel_vegetacion,ndvi_mean_rolling_mean_4,238.2247347301929,seleccionado,
+NB2,variabilidad_vegetacion,ndvi_std,235.9293105945325,seleccionado,
+NB2,altitud,elevation_max,234.97608887901666,seleccionado,

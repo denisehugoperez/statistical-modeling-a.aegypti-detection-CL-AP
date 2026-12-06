@@ -1,0 +1,5 @@
+﻿tau,theta,alpha_equivalente,log_verosimilitud,media_ajustada,media_observada,n_observaciones,convergencia,nit,nfev,mensaje,advertencias
+6.953642920058332,0.9990457621638715,1046.9567694121408,-119.0923562980187,150.541674385943,150.54166666666666,24,True,22,27,"
+Optimization terminated successfully;
+The returned value satisfies the termination criteria
+(using xtol = 1e-10 )",

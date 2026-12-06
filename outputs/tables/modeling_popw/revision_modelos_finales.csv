@@ -1,0 +1,4 @@
+﻿modelo,variables,log_verosimilitud,AIC,alpha,intercepto,n_inicios_finitos,n_inicios_mismo_llf,max_abs_diferencia_llf,max_distancia_parametros,informacion_autovalor_min,informacion_definida_positiva,grilla_min,grilla_max,b_maximo_perfil,puntos_perfil_superan_libre,max_llf_perfil,perfil_no_alcanza_libre
+Poisson,ndvi_std_popw | epiweek_sin | epiweek_cos | elevation_max | tmin_c_popw,-569.8264153759824,1151.6528307519648,,3.3286792304949935,2,2,1.1254996934439987e-11,4.155288055759079e-07,61.11527001593253,True,,,,,,
+NB1,ndvi_std_popw,-108.03439780683493,222.06879561366986,126.25715102115562,1.6910888820772565,4,3,11.057959819658265,920.7431880757374,0.9842495795303139,True,-30.0,10.0,1.6910930652679046,0.0,-108.03439780670966,False
+NB2,ndvi_std_popw,-112.7333778864083,231.4667557728166,3.380800793906199,3.6040919315818534,3,3,1.0228262681266642e-09,5.6105148759709384e-05,0.21792716054703212,True,-30.0,10.0,3.6040902430291366,0.0,-112.73337788630027,False

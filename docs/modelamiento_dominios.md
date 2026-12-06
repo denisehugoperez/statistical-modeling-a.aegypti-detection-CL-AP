@@ -1,3 +1,107 @@
+## Filtro automático vigente — 01/12/2026
+
+Esta decisión sustituye las listas manuales y la exclusión histórica del nivel
+de vegetación. Los dos notebooks usan la misma fuente salvo el título y
+`VERSION_PREDICTORES`; ambos dejan `INTERPRETAR` en False hasta revisar modelos nuevos.
+
+1. En 4.2 se mantienen los seis representantes ambientales por menor AIC válido.
+   Se añaden intercepto + population e intercepto + seno + coseno mediante
+   `select_domain_representatives(..., include_independents=True)`, reutilizando
+   `fit_multistart_truncated`. Estacionalidad es una unidad, no un dominio nuevo.
+   Seno/coseno aportan dos coeficientes: k=3 en Poisson y k=4 en NB, incluido alpha.
+2. En 4.4 se conservan matriz y pares del EDA, sin redondear ni usar la respuesta
+   para filtrar. Spearman equivale a correlacionar rangos promedio de empates.
+   `UMBRAL_SPEARMAN=0.7` es independiente de AIC_TIE_ATOL y TOL_LLF_NUMERICA.
+3. `filtrar_correlacion` en 4.5 ordena conflictos con |rho| >= 0.7 de mayor a menor;
+   empates del recorrido siguen las posiciones originales. Recorrer una vez:
+   si una unidad salió, omitir el par; si ambas siguen, conservar menor AIC válido.
+   Una candidata frente a seno/coseno compite con el AIC conjunto; al perder el
+   bloque salen ambos términos. No recuperar variables ni segundos representantes.
+4. Empate AIC, AIC requerido inválido, Spearman indefinido, pares de otra muestra,
+   dominio pendiente o conflicto interno seno/coseno dejan esa rama pendiente.
+   Se distingue lista provisional de habilitada; solo esta última pasa a stepwise.
+   Las ramas resueltas continúan sin convertir otras advertencias numéricas en
+   bloqueos nuevos. Se comprueban pares finales, bloque completo y pertenencia.
+5. `stepwise_truncated(..., selection_units=...)` agrega/retira unidades enteras,
+   desde solo intercepto, con multistart y descenso de AIC estrictamente >2.
+   Sin ese argumento conserva las llamadas anteriores de una columna por unidad.
+   Los ajustes y predicciones reciben columnas reales; el historial identifica
+   `unidad`, `columnas_movimiento`, operación, AIC y todos los intentos.
+6. En 5.4 se revisan los modelos nuevos y en 5.5 Denise autoriza interpretar cada
+   rama. Reejecutar el filtro borra modelos y permisos anteriores del kernel.
+
+Productos añadidos por versión/modelo: `intentos_comparacion_{modelo}.csv` y
+`decisiones_filtro_spearman_{modelo}.csv`. Este último registra orden, par,
+correlación con signo/absoluta, unidades, AIC, ganador/perdedor, motivo y estado.
+`sintesis_revision_ramas.csv` conserva listas de entrada, provisional y habilitada,
+unidades, estado e incidencias numéricas separadas de las del filtro.
+Los destinos provienen de `MODELING_TABLES` y `MODELING_FILTER_DECISIONS`.
+No se borran CSV ni figuras históricas al implementar este cambio.
+
+El algoritmo es secuencial y depende del orden; no maximiza el conjunto conservado
+ni demuestra ausencia de toda multicolinealidad. Los AIC individuales no predicen
+necesariamente las comparaciones condicionadas del stepwise. NB1/NB2 siguen como
+exploración: AIC en el borde e inferencia postselección mantienen sus limitaciones.
+
+Fundamento: Dormann, C. F., et al. (2013). *Collinearity: a review of methods to
+deal with it and a simulation study evaluating their performance*. Ecography,
+36(1), 27–46. [DOI](https://doi.org/10.1111/j.1600-0587.2012.07348.x),
+[texto completo](https://www.biometrie.uni-freiburg.de/mitarbeiter/dormann/dormann2013ecography.pdf).
+Se verificaron p. 33 y pp. 42–44: selección univariada, interpretación y relaciones
+monótonas. Spearman, el corte inclusivo, AIC truncado, orden y bloque son una
+adaptación propia; no una validación específica de n=24 ni de NB truncadas.
+
+Verificación: 45 pruebas sintéticas y análisis estático. No se ejecutaron
+notebooks, modelos de tesis ni exportaciones científicas. Para ejecutar, reiniciar
+kernel; disponer de EDA sección 8 vigente; correr 1–4.5, revisar incidencias;
+seguir con ramas resueltas hasta 5.4; autorizar por rama en 5.5 antes de 6–7.
+
+> Limpieza del 01/12/2026: por decisión de Denise se eliminaron definitivamente
+> los outputs históricos de modelamiento y los archivos Spearman anteriores.
+> No se conservan el directorio de recuperación ni el ZIP histórico. Los productos
+> actuales se generarán en sus carpetas por versión al ejecutar el pipeline.
+
+> Actualización del 01/12/2026 — versiones comparables
+>
+> Los notebooks activos son `notebooks/04_modeling/modeling_popw.ipynb` y
+> `notebooks/04_modeling/modeling_raw.ipynb`. La especificación anterior describe
+> el procedimiento común; las rutas antiguas `outputs/.../modeling/` son históricas.
+
+## Adaptación mínima popw/raw
+
+- Ambas leen el panel integrado existente, con la misma respuesta y muestra positiva.
+- `candidate_columns(columns, version='popw')` y `get_domains(version='popw')`
+  seleccionan exactamente los mismos dominios/rezagos con nombres de esa versión.
+  `DOMAINS` sigue siendo popw; el orden de candidatas sigue el del panel.
+- Raw usa directamente las columnas originales: `tmin_c_lag_4`, por ejemplo,
+  corresponde a `tmin_c_lag_4_popw`. Altitud, población y seno/coseno son comunes.
+  Son 58 candidatas de dominios y tres independientes en cada versión.
+- `VERSION_PREDICTORES` se define solo en sección 2. Después se configuran rutas,
+  dominios, matrices y casos de perfil. No cambian verosimilitudes ni ajustes.
+- El bloque autónomo 8 del EDA exporta los cuatro archivos Spearman popw
+  históricos y cuatro raw, sin nuevas figuras. Puede ejecutarse desde kernel
+  nuevo, evitando el bloque inicial que borra salidas del EDA.
+- Rutas: tablas `outputs/tables/modeling_{version}/`, figuras
+  `outputs/figures/modeling_{version}/`. Entradas Spearman en `outputs/tables/eda/`:
+  `spearman_modelamiento.csv` para popw y `spearman_modelamiento_raw.csv` para raw,
+  con sus correspondientes `_pares.csv`, `_identificadores.csv` y `_trazabilidad.json`.
+- La identidad de entrada se conserva en `version_predictores.json`: versión,
+  fuente, filas, columnas/orden, huella común de claves/respuesta y huella de
+  respuesta/predictores. Estas identifican comparabilidad; no cambian los modelos.
+- Ambas versiones calculan `CANDIDATAS_APROBADAS` automáticamente mediante el
+  filtro vigente; no hay exclusiones manuales de dominio. Las autorizaciones de
+  interpretación comienzan en False y no se heredan de modelos anteriores.
+- Se conservaron sensibilidad al máximo, historial y marca de extrapolación.
+  El análisis sin el máximo tiene otra muestra: su AIC no se compara con el de
+  la muestra completa. No se añade selección automática de una versión ganadora.
+
+Orden manual: EDA **solo exportación 8** → cada notebook hasta **4.5** →
+revisión del filtro y ramas pendientes → stepwise y revisión final → autorización **5.5**
+antes de 6–7. Las salidas raw están limpias; las conservadas en popw son
+históricas y no acreditan productos regenerados en las nuevas carpetas.
+La adaptación se comprobó con pruebas sintéticas y metadatos del esquema,
+sin leer observaciones, ejecutar notebooks ni regenerar productos reales.
+
 # Modelamiento por dominios — actualización del 30/11/2026
 
 Estado: implementación preparada. No se ejecutaron notebooks, celdas, ajustes
@@ -15,7 +119,7 @@ Estas comprobaciones no validan convergencia, representantes ni resultados.
 
 ## Procedimiento vigente
 
-`notebooks/04_modeling/modeling.ipynb` conserva su estructura, diagnósticos y
+`notebooks/04_modeling/modeling_popw.ipynb` conserva su estructura, diagnósticos y
 figuras. Consume `ANALYTICAL_GRID_WEEK_LAGS_ROLLS_POPW_PATH` y las matrices
 `spearman_modelamiento*` existentes en `EDA_TABLES`. No modifica preparación,
 integración, EDA, parquets ni LaTeX. No crea un panel analítico nuevo.
@@ -103,48 +207,27 @@ ni identificabilidad sobre los datos reales.
 
 ## Ejecución manual y decisiones pendientes
 
-1. Reiniciar el kernel y ejecutar **1–3**: muestra común, dominios y Z-score ddof=0.
-2. Ejecutar **4.1** (log-serie), **4.2** (multistart individual), **4.3–4.3.1**
-   (perfiles NB1/NB2 y PDF), **4.4** (Spearman) y **4.5** (síntesis). Pausar.
-3. Denise completa `REVISION_RAMA` y `CANDIDATAS_APROBADAS` después de revisar
-   las tablas y Spearman. Las listas siguen en None; no se aprueban variables.
-   Si aprueba expresamente una exclusión, editar su entrada de 4.5, ejecutarla
-   para registrar la decisión y **reejecutar 4.4 → 4.5** para actualizar Spearman.
-   La aprobación se registra antes de validar las listas en 5.
-4. Ejecutar **5 y 5.1–5.3** para las ramas habilitadas. Una rama pendiente se
-   informa y se omite sin bloquear las otras. El inicio sigue siendo intercepto,
-   todos los movimientos reutilizan multistart y la mejora AIC es estricta >2.
-5. Ejecutar **5.4**: evidencia final multistart, información/covarianza/SE,
-   ambas medias y perfiles finales NB1/NB2 con PDF. Aún no interpretar. Pausar.
-6. Denise completa **5.5**, `REVISION_FINAL`, con categoría humana,
-   `autorizar_interpretacion=True` y justificación por rama que autorice.
-   Reejecutar 5.5 y **6.1 → 6.2 → 6.3 → 7**. Las ramas sin autorización
-   conservan sus diagnósticos y su estado pendiente, sin coeficientes/IRR ni
-   estimaciones interpretativas nuevas. No equivale a descarte definitivo.
+1. Reiniciar kernel. Si faltan las correlaciones vigentes, ejecutar solo EDA
+   sección 8; no requiere recalcular figuras del EDA.
+2. Ejecutar 1–4.5 en cada versión: escala propia, comparaciones, perfiles,
+   Spearman y filtro automático. Revisar auditoría y síntesis.
+3. Las ramas pendientes por dominio sin representante, empate, AIC inválido o
+   correlación incompatible permanecen pausadas. No elegir representantes por
+   orden ni excluir automáticamente nivel de vegetación NB1-popw.
+4. Ejecutar 5–5.4: stepwise de ramas resueltas con bloque estacional inseparable,
+   historial por inicio y revisión de los modelos finales nuevos.
+5. Completar `INTERPRETAR` en 5.5, por rama, y después ejecutar 6–7. Pasar el
+   filtro o tener convergencia no autoriza interpretación automáticamente.
 
-**Acuerdo confirmado:** continuar NB1 y NB2 mediante stepwise exploratorio.
-En el borde AIC puede perder su justificación habitual; se conserva su número
-nominal de parámetros. La exploración no confirma inferencia y un modelo final
-estable no valida retrospectivamente todo el recorrido de selección.
-
-**Propuesta pendiente:** «Continuar NB1 sin representante del dominio nivel de
-vegetación porque sus ajustes individuales no se distinguen numéricamente de
-la referencia límite». Es una exclusión metodológica, no una corrección técnica.
-Un resultado univariable no demuestra falta de aporte condicional multivariable,
-ni garantiza que excluir ese dominio equivalga a incluir cualquiera de sus
-candidatas. No se aplica por defecto. `exclusiones_dominios` queda vacío; solo
-NB1/nivel_vegetacion con `aprobada=True` y justificación permite cinco dominios
-más tres independientes. Las demás ramas siguen exigiendo seis dominios completos.
-No se elige una representante arbitraria ni se usa la lista aprobada para resolver
-un empate. Una clasificación humana «no resuelto» puede acompañar una decisión
-explícita de explorar sin convertirse en aprobación de interpretación.
+NB1/NB2 continúan como exploración. La mejora estricta AIC >2 no es la tolerancia
+para desempates de representantes ni el umbral de correlación 0.7.
 
 ## Tolerancia, perfiles y revisión final
 
 `src.modeling.TOL_LLF_NUMERICA = 1e-3` es la única tolerancia técnica para
-comparaciones de ln-verosimilitud **total**, no dividida por n. `comparar_llf`
-conserva la diferencia cruda, marca «diferencia dentro de tolerancia numérica»
-y registra una incidencia para revisar si la superioridad excede la tolerancia.
+comparaciones de ln-verosimilitud **total**, no dividida por n. los resúmenes
+conservan la diferencia cruda y registran incidencia si la superioridad excede
+la tolerancia; una diferencia menor no convierte un ajuste inválido en válido.
 Se aplica a perfil frente a mejor libre conocido, mejor finito frente a mejor
 válido y D negativo (se compara 0 frente a D). Dentro de tolerancia no se bloquea
 solo por esa comparación. Se conservan advertencias, rechazos, covarianza ausente
@@ -155,8 +238,7 @@ equivalencia universal entre diferencias de AIC y llf: depende también de k.
 Los antecedentes de diferencias pequeñas suministrados por Denise no se
 introdujeron como resultados fijos ni constantes de los cálculos.
 
-`profile_nb_intercept` generaliza el algoritmo anterior, manteniendo el alias
-`profile_nb1_intercept`. Fija b, reoptimiza pendientes y ln(alpha), reconstruye
+`profile_nb_intercept` implementa el algoritmo común de NB1/NB2. Fija b, reoptimiza pendientes y ln(alpha), reconstruye
 el vector completo sin una constante libre adicional y crea un modelo por
 inicio. NB1 usa su implementación estable local. NB2 conserva la verosimilitud
 instalada de statsmodels 0.14.6 y evalúa en beta/alpha aplicando al gradiente libre
@@ -194,63 +276,49 @@ identificación global. Variación entre todos los inicios no se equipara con
 inestabilidad del mejor máximo: distinguir soluciones peores, mesetas y
 repetición del mejor punto sigue siendo revisión humana.
 
-**5.5** presenta la autorización independiente, inicialmente sin definir:
-interior estable en la región explorada / indicios de borde / no resuelto.
-Ninguna categoría o permiso se asigna automáticamente. El permiso general de
-explorar, las listas aprobadas y la interpretación final son decisiones distintas.
-Las secciones 6–7 filtran individualmente por autorización explícita justificada;
-la falta de permiso de una rama no bloquea los resultados autorizados de otra.
+**5.5** mantiene una única autorización manual `INTERPRETAR` por rama,
+inicialmente False en ambas versiones. El resultado automático de 4.5 no
+constituye autorización. Las secciones 6–7 producen resultados interpretativos
+solo para las ramas autorizadas; las demás conservan los diagnósticos de 5.4.
 
 ## Productos previstos y qué compartir
 
-Todos se escribirán solo cuando Denise ejecute; no se regeneraron productos.
-Rutas existentes `TABLES_DIR/'modeling'` y `FIGURES_DIR/'modeling'`:
+Los productos se generan solo durante la ejecución manual. Tablas en
+`MODELING_TABLES[VERSION_PREDICTORES]` y figuras en `MODELING_FIGURES[VERSION_PREDICTORES]`:
 
-- Antes de 4.5: `referencia_logserie.csv`, `candidatas_dominios_*.csv`,
-  `intentos_dominios_*.csv`, `representantes_*.csv`, `incidencias_representantes_*.csv`,
-  `distancia_limite_NB1.csv`, `perfiles_NB1.csv`, `perfiles_NB2.csv` y sus
-  `perfiles_*_intentos.csv`; matrices `spearman_representantes_*` y `pares_representantes_*`.
-- Configuración y decisiones: `sintesis_revision_ramas.csv`,
-  `diagnosticos_limite_configuracion.json`, `revision_humana_diagnosticos.json`
-  y `candidatas_aprobadas_por_modelo.json` tras la revisión.
-- Stepwise: `stepwise_*.csv` y `fallos_*.csv`, por intento y movimiento con
-  distribución, variables, operación, llf, k, AIC y mejora, convergencia,
-  validez/rechazo, mejores válido/finito, diferencia cruda/tolerancia y auditoría.
-  NB1/NB2 se identifican como procedimientos exploratorios.
-- Antes de interpretar: `intentos_modelos_finales.csv`, `revision_modelos_finales.csv`,
-  `perfil_final_NB1.csv`, `perfil_final_NB2.csv` y `perfil_final_*_intentos.csv`;
-  decisiones posteriores en `revision_humana_final.json`.
-- PDF: `perfiles_NB1.pdf`, `perfiles_NB2.pdf` y `perfil_final_NB1.pdf`,
-  `perfil_final_NB2.pdf`. Mismo trazado compartido, paleta y estilo de tesis,
-  fondo blanco, paneles identificados, distribución/variable, sin título global
-  incrustado. Latin Modern y respaldo local explícito DejaVu Serif si no está
-  instalada; no cambia configuración global, EDA ni Overleaf. El aspecto final
-  requiere ejecución y revisión al insertar; no se compiló el PDF de la tesis.
-- Solo con autorización final por rama: coeficientes/IRR, alpha separado,
-  diagnósticos, observados/estimados, comparación y medias subyacentes existentes.
-  `medias_subyacentes_regionales.parquet` mantiene su nombre histórico, con
-  filas celda–semana/modelo; no agrega regionalmente. Se preservan cobertura y
-  registros sin predicción. Los productos históricos no acreditan permiso actual.
+- 3: `parametros_estandarizacion.csv` y `muestra_ajuste.csv`.
+- 4.1–4.2: `referencia_logserie.csv`, `candidatas_dominios_{modelo}.csv`,
+  `intentos_comparacion_{modelo}.csv`, `representantes_{modelo}.csv` y `distancia_limite_NB1.csv`.
+- 4.3–4.4: `perfiles_{modelo}.csv` y PDF NB1/NB2, matrices
+  `spearman_representantes_{modelo}.csv` y `pares_representantes_{modelo}.csv`.
+- 4.5: `decisiones_filtro_spearman_{modelo}.csv` y `sintesis_revision_ramas.csv`,
+  con listas, unidades, estado e incidencias. `version_predictores.json` identifica
+  las entradas y la misma muestra; no es una aprobación de modelos.
+- 5: `stepwise_{modelo}.csv` y `fallos_{modelo}.csv`, incluyendo unidades,
+  columnas reales, todos los inicios y la última ronda sin mejora.
+- 5.4: `revision_modelos_finales.csv`, `perfil_final_{modelo}.csv` y PDF NB1/NB2.
+- Tras autorizar 5.5: `coeficientes_IRR_{modelo}.csv`, `alpha_NB.csv`, `diagnosticos.csv`,
+  figuras `residuos_{modelo}.pdf` y `observados_estimados_{modelo}.pdf`,
+  `sensibilidad_maximo.csv`, `comparacion_modelos.csv` y `medias_subyacentes_regionales.parquet`.
+  Este último conserva nombre histórico pero contiene filas celda–semana/modelo,
+  con `dentro_rango_muestra`; no agrega regionalmente.
 
-Compartir el notebook guardado, `src/modeling.py` y los productos de 4.1–4.5 para
-resolver candidatas/exclusiones. Después, compartir historiales/rechazos del
-stepwise, intentos y revisión de modelos finales, perfiles finales con intentos
-más PDF y las plantillas de decisiones. Así se revisa 5.5 antes de generar 6–7.
-Los antiguos `seleccion_lags.csv`, auditorías de redundancia, `predictores_finales.csv`
-y `diagnostico_NB1_*` se mantienen históricos y no se consumen como actuales.
+Compartir primero auditoría del filtro, síntesis, comparaciones y representantes
+para revisar ramas pendientes. Después compartir historial, fallos, revisión y
+perfiles finales antes de autorizar interpretación. No se borran productos
+científicos existentes durante esta implementación. Se reutilizan estilos y
+figuras actuales; no se modifica LaTeX ni se generan nuevas figuras.
 
 ## Verificación de esta edición
 
-19 pruebas sintéticas (`python -m unittest discover -s tests -v`): referencia NB1
-independiente, gradiente/Hessiana/cadena y covarianza, probabilidades y exog nuevo,
-log-serie estable, perfiles restringidos, concordancia NB2 instalada y gradientes
-libres por diferencias finitas en puntos interiores, comparación dentro/fuera
-de tolerancia sin convalidar rechazos, separación mejor válido/finito, multistart
-en incorporaciones/eliminaciones, mejora AIC estricta >2 y puertas manuales de
-exclusión/interpretación. Ninguna usa observaciones de tesis ni ejecuta el pipeline.
-Se comprobaron JSON/nbformat, AST, imports, firmas y llamadas. Se limpiaron solo
-salidas incrustadas invalidadas. No se concluye viabilidad o solución numérica
-NB1/NB2 sobre datos reales, ni identificación, ni verificación del PDF final.
+45 pruebas sintéticas (`python -m unittest discover -s tests -v`) incluyen la
+NB1 estable y sus derivadas/covarianza, log-serie, perfiles, separación de mejor
+válido/finito, orden secuencial del filtro, límite inclusivo positivo/negativo,
+empates y datos indefinidos, decisiones y omisiones, bloque estacional en filtro
+más entrada/salida conjunta en stepwise, conteo real de parámetros y llamadas
+anteriores sin bloques. También comprueban las versiones y la reutilización de mapas.
+Se verifican JSON, sintaxis, imports, rutas y fuentes comunes. No se ejecutan
+notebooks ni ajustes con datos reales ni se regeneran salidas científicas.
 
 ## Dependencias e interpretación
 

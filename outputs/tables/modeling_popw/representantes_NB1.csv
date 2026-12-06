@@ -1,0 +1,7 @@
+﻿modelo,dominio,representante,AIC,estado,candidatas_empatadas
+NB1,temperatura,tmin_c_popw,238.68543128578708,seleccionado,
+NB1,humedad,,244.1809473668516,sin_aporte,
+NB1,precipitacion,,244.02767519795478,sin_aporte,
+NB1,nivel_vegetacion,,244.184713494405,sin_aporte,
+NB1,variabilidad_vegetacion,ndvi_std_popw,222.06879561366986,seleccionado,
+NB1,altitud,,243.61416079088616,sin_aporte,

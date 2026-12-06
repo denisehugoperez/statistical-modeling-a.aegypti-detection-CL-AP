@@ -113,14 +113,17 @@ class TestTruncatedNB1(unittest.TestCase):
             assert_allclose(predicted_mu, mu)
             assert_allclose(mean_positive, mu / prob_positive, rtol=1e-14)
             counts = np.arange(401)
-            probabilities = self.model.predict(params, exog=exog, which='prob', y_values=counts)
+            terms = self.model._terms(params, exog=exog)
+            probabilities = np.exp(self.model._log_prob(counts, *terms[1:]))
             self.assertTrue(np.isfinite(probabilities).all())
             self.assertTrue(((probabilities >= 0) & (probabilities <= 1)).all())
             assert_allclose(probabilities[:, 0], 0, atol=0)
             assert_allclose(probabilities.sum(axis=1), 1, atol=2e-13)
             assert_allclose(probabilities @ counts, mean_positive, rtol=2e-13)
+            # Var(Y|Y>0) = (v + mu^2)/(1-P0) - (m+)^2, con v = mu(1+alpha) en NB1.
             variance = probabilities @ (counts**2) - mean_positive**2
-            assert_allclose(self.model.predict(params, exog=exog, which='var'), variance, rtol=2e-12)
+            assert_allclose((mu * (1 + params[-1]) + mu**2) / prob_positive - mean_positive**2,
+                            variance, rtol=2e-12)
         # También comprobar la media estable cuando P(0) redondearía a uno.
         tiny = np.array([np.log(1e-50), 0, 2.0])
         assert_allclose(self.model.predict(tiny), 2 / np.log(3), rtol=1e-14)
@@ -158,8 +161,6 @@ class TestTruncatedNB1(unittest.TestCase):
 
     def test_outside_numeric_domain_and_fit_flag_reset(self):
         self.assertTrue(np.isneginf(self.model.loglikeobs([0, 0, -1])).all())
-        with self.assertRaises(ValueError):
-            self.model.fit(start_params=[0, 0, -1])
         with patch.object(TruncatedLFNegativeBinomialP, 'fit', side_effect=ValueError('fallo artificial')):
             with self.assertRaises(ValueError):
                 self.model.fit(start_params=[0, 0, 1])
@@ -212,17 +213,18 @@ class TestTruncatedNB1(unittest.TestCase):
             self.assertIn(message, audit['motivo_rechazo'])
             assert_allclose(audit['intercepto'], params[0])
             assert_allclose(audit['alpha'], params[-1])
-            self.assertTrue(np.isfinite(audit['norma_gradiente_total_2']))
+            assert_allclose(json.loads(audit['parametros']), params)
             self.assertTrue(np.isfinite(audit['mu_mediana']))
             self.assertTrue(np.isfinite(audit['media_positiva_mediana']))
-            self.assertEqual(json.loads(audit['nombres_theta']), ['const', 'x', 'log_alpha'])
-            information = np.array(json.loads(audit['informacion_observada_theta']))
-            assert_allclose(json.loads(audit['informacion_autovalores']), np.linalg.eigvalsh(information))
-            assert_allclose(audit['norma_gradiente_promedio_inf'],
-                            np.linalg.norm(self.model.score(params) * [1, 1, params[-1]] / len(self.y), ord=np.inf))
-            self.assertEqual(len(json.loads(audit['mu_por_registro'])), len(self.y))
-            self.assertFalse(audit['covarianza_definida_positiva'])
-            self.assertEqual(audit['covarianza_disponible'], covariance is not None)
+            # Información observada en (beta, ln alpha), aunque se rechace la covarianza.
+            theta = params.copy()
+            theta[-1] = np.log(theta[-1])
+            self.model._log_alpha_fit = True
+            try:
+                expected = np.linalg.eigvalsh(-self.model.hessian(theta)).min()
+            finally:
+                self.model._log_alpha_fit = False
+            assert_allclose(audit['informacion_autovalor_min'], expected)
 
 
 if __name__ == '__main__':

@@ -1,0 +1,11 @@
+﻿variable_1,variable_2,rho_spearman,abs_rho,n_pares,conflicto_spearman
+tmin_c_popw,population,0.8349310843437174,0.8349310843437174,24,True
+population,epiweek_cos,-0.645264101252523,0.645264101252523,24,False
+tmin_c_popw,ndvi_std_popw,0.6224064221396665,0.6224064221396665,24,False
+ndvi_std_popw,epiweek_sin,0.5271554948975672,0.5271554948975672,24,False
+tmin_c_popw,epiweek_sin,0.4278877257280758,0.4278877257280758,24,False
+ndvi_std_popw,population,0.3377517681879294,0.3377517681879294,24,False
+tmin_c_popw,epiweek_cos,-0.2851547926166522,0.2851547926166522,24,False
+population,epiweek_sin,0.1008405038737424,0.1008405038737424,24,False
+epiweek_sin,epiweek_cos,0.0859511671034174,0.0859511671034174,24,False
+ndvi_std_popw,epiweek_cos,0.0586196887142759,0.0586196887142759,24,False

@@ -437,12 +437,18 @@ def place_legends_below(fig, fontsize=19, gap_points=24):
             top -= legend.get_window_extent(renderer).height + 10 * scale
 
 
-def animated_maps(panel, geo, column, calendar, output_dir):
-    """Weekly maps with a shared color scale and two fixed views."""
+def animated_maps(panel, geo, column, calendar, output_dir, *, overwrite=False):
+    """Mapas semanales con dos vistas; reutilizar GIF existentes salvo overwrite=True."""
     from matplotlib.animation import FuncAnimation, PillowWriter
     from matplotlib.patches import Patch
 
     output_dir.mkdir(parents=True, exist_ok=True)
+    views = ['region', 'zoom_hallazgos']
+    paths = [output_dir / f'mapa_{column}_{view}_2024.gif' for view in views]
+    # Si ambos GIF están guardados, no preparar geometrías ni construir fotogramas.
+    if not overwrite and all(path.is_file() for path in paths):
+        print('Animaciones existentes:', column)
+        return paths
     layer = geo.explode(index_parts=False).reset_index(drop=True)
     weekly = panel.pivot(index='epiweek', columns='grid_id', values=column).reindex(calendar.epiweek)
     values = weekly.reindex(columns=layer.grid_id).to_numpy(dtype=float, na_value=np.nan)
@@ -456,8 +462,11 @@ def animated_maps(panel, geo, column, calendar, output_dir):
     margin = max(xmax-xmin, ymax-ymin) * .35
     dates = calendar.set_index('epiweek')
     totals = panel.groupby('epiweek')[RESPONSE].sum(min_count=1)
-    paths=[]
-    for view in ['region', 'zoom_hallazgos']:
+    for view, path in zip(views, paths):
+        # Si falta solo una vista, generar esa y conservar la otra.
+        if not overwrite and path.is_file():
+            print('Animación existente:', path.name)
+            continue
         fig, ax = plt.subplots(figsize=(7, 9), layout='constrained')
         layer.plot(ax=ax, color=COLORS['gray'], linewidth=0)
         collection = ax.collections[0]
@@ -495,8 +504,6 @@ def animated_maps(panel, geo, column, calendar, output_dir):
 
         animation = FuncAnimation(fig, update, frames=len(weekly), interval=250,
                                   blit=False, cache_frame_data=False)
-        path = output_dir / f'mapa_{column}_{view}_2024.gif'
         animation.save(path, writer=PillowWriter(fps=4), dpi=90)
         plt.close(fig)
-        paths.append(path)
     return paths

@@ -120,6 +120,29 @@ ENTOMOLOGY_FIGURES_DIR = FIGURES_DIR / "entomology"
 EDA_FIGURES = FIGURES_DIR / "eda"
 EDA_TABLES = TABLES_DIR / "eda"
 
+# Mismo panel de entrada; cada versión conserva sus propios productos de modelamiento.
+MODELING_TABLES = {version: TABLES_DIR / f"modeling_{version}" for version in ("popw", "raw")}
+MODELING_FIGURES = {version: FIGURES_DIR / f"modeling_{version}" for version in ("popw", "raw")}
+# Comparación reducida (temperatura y NDVI): subcarpetas {version}/{distribucion} propias.
+MODELING_SIMPLE_TABLES = TABLES_DIR / "modeling_simple"
+MODELING_SIMPLE_FIGURES = FIGURES_DIR / "modeling_simple"
+# Auditoría del filtro automático, en la carpeta propia de cada versión.
+MODELING_FILTER_DECISIONS = {
+    version: {name: MODELING_TABLES[version] / f"decisiones_filtro_spearman_{name}.csv"
+              for name in ("Poisson", "NB1", "NB2")}
+    for version in ("popw", "raw")
+}
+# Los nombres históricos de Spearman popw permanecen sin sufijo.
+SPEARMAN_MODELING = {
+    version: {
+        "matriz": EDA_TABLES / f"spearman_modelamiento{suffix}.csv",
+        "pares": EDA_TABLES / f"spearman_modelamiento{suffix}_pares.csv",
+        "identificadores": EDA_TABLES / f"spearman_modelamiento{suffix}_identificadores.csv",
+        "trazabilidad": EDA_TABLES / f"spearman_modelamiento{suffix}_trazabilidad.json",
+    }
+    for version, suffix in (("popw", ""), ("raw", "_raw"))
+}
+
 EDA_FIGURES_REGIONAL = EDA_FIGURES / "regional"
 EDA_FIGURES_GRID = EDA_FIGURES / "grid"
 EDA_FIGURES_DISTRICT = EDA_FIGURES / "district"

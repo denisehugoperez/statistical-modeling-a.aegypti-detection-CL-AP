@@ -1,0 +1,12 @@
+{
+  "n_observaciones": 24,
+  "n_celdas": 7,
+  "n_semanas": 18,
+  "columnas_huella": [
+    "grid_id",
+    "year",
+    "epiweek",
+    "vector_findings"
+  ],
+  "huella": "5ec80543d37258a1522a92fca77e7560769c6519fe0a3f6c4134ecf64c159128"
+}

@@ -1,4 +1,0 @@
-﻿modelo,solo_intercepto_valido,representantes_completos,dominios_excluidos_expresamente,dominios_pendientes,n_casos_libres,n_intentos,amplitud_llf_max_entre_inicios,llf_solo_intercepto_valida,llf_solo_intercepto_finita,llf_logserie_solo_referencia_NB1,puntos_perfil_superan_libre,spearman_actual_generado,incidencias,estado_revision_humana,clasificacion_humana
-Poisson,True,True,,,59,118,7.821654435247183e-11,-5545.293662273065,-5545.293662273065,,0,True,,pendiente,
-NB1,True,False,,Dominio sin resolver: nivel_vegetacion,59,236,11.057959819658265,-119.09235691739406,-119.09235691739406,-119.0923562980187,0,False,Representantes incompletos por empates o fallos. | No puede construirse matriz completa: representantes pendientes.,pendiente,
-NB2,True,True,,,59,177,0.0013509445818726817,-119.09253313350227,-119.09246114454189,,10,True,Perfiles superiores al libre por más de la tolerancia: revisar búsqueda.,pendiente,

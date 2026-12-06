@@ -88,26 +88,67 @@ Consumidores fuera del alcance: `notebooks/03_eda/eda.ipynb` conserva la ruta fi
 
 Validación de esta entrega: lectura de JSON y análisis estático de sintaxis Python, rutas y correspondencias de columnas, conservación de celdas existentes y comprobación de tamaño/fecha de modificación de todos los parquets antes y después. Los nombres ambientales se contrastaron con los metadatos pandas almacenados en los pies de los parquets ambiental limpio e integrado. No se ejecutaron notebooks, celdas ni scripts del pipeline; las comprobaciones numéricas incorporadas se ejecutarán cuando Denise corra `01` → `02` → `03` manualmente. Los nuevos productos siguen pendientes de generación.
 
-## Modelamiento vigente — 30 de noviembre de 2026
+## Modelamiento vigente — 1 de diciembre de 2026
 
-Este apartado sustituye únicamente las descripciones históricas de selección
-para modelamiento (incluida la elegibilidad anterior de Köppen), sin actualizar
-el estado de ejecución de preparación, integración o EDA.
+`notebooks/04_modeling/modeling_popw.ipynb` y `modeling_raw.ipynb` consumen el
+mismo `ANALYTICAL_GRID_WEEK_LAGS_ROLLS_POPW_PATH`, que contiene las columnas
+originales y ponderadas. Mismas claves, respuesta `vector_findings` sin ponderar,
+filas positivas y orden; 61 candidatas por versión y escala propia ddof=0.
+Los seis dominios, modelos truncados, multistart, reglas AIC, perfiles y
+análisis de sensibilidad/rango permanecen iguales. Raw no divide por el peso.
 
-`notebooks/04_modeling/modeling.ipynb` lee la ruta final de grilla y la matriz
-Spearman trazable de `EDA_TABLES`, sin consumir las auditorías históricas de
-selección de lags ni de reducción global. Son 61 candidatas aprobadas: seis
-dominios (58 opciones en total), población y seno/coseno independientes; Köppen
-está excluido. Cada familia truncada elige sus propios representantes por AIC
-individual, y el notebook pausa en 4.5 antes de la decisión manual de candidatas
-para stepwise. Su continuación NB1/NB2 está aprobada como exploratoria, sin
-aprobar listas ni la exclusión propuesta de nivel de vegetación NB1.
-`src/modeling.py` comparte multistart, tolerancia técnica de llf total 1e-3 y
-perfiles NB1/NB2. La sección 5.4 conserva diagnósticos finales; 5.5 requiere
-una autorización interpretativa independiente por rama antes de 6–7. Se añaden
-solo tablas/PDF de perfiles y revisión final en los destinos existentes,
-sin generar un panel nuevo ni cambiar dependencias de preparación/EDA.
+El bloque autónomo 8 del EDA exporta en `EDA_TABLES`:
+- Popw: `spearman_modelamiento.csv`, `spearman_modelamiento_pares.csv`,
+  `spearman_modelamiento_identificadores.csv`, `spearman_modelamiento_trazabilidad.json`.
+- Raw: los mismos cuatro productos con `raw` tras `spearman_modelamiento`.
 
-No se ejecutó el pipeline ni se sobrescribieron sus productos en esta edición.
-Se conservan las rutas de salida compatibles. Especificación, dependencias,
-productos pendientes y límites en [modelamiento por dominios](modelamiento_dominios.md).
+Las matrices son 62 × 62 (respuesta y 61 candidatas), con pares disponibles
+sin descartar filas. Metadatos por versión identifican fuente, columnas y orden,
+huella común de claves/respuesta y huella de valores de respuesta/predictores.
+Cada notebook comprueba esa identidad antes de reutilizar las correlaciones.
+
+`src.paths` centraliza `SPEARMAN_MODELING`, `MODELING_TABLES` y `MODELING_FIGURES`.
+Productos nuevos separados en `outputs/tables/modeling_popw/`,
+`outputs/tables/modeling_raw/` y sus equivalentes de figuras. Se conservan los
+nombres internos y se añade `version_predictores.json` con identidad de entrada.
+En la limpieza autorizada del 01/12/2026, los productos históricos de `modeling/`
+fueron eliminados definitivamente. No se copiaron a los destinos nuevos.
+
+Ambas versiones usan el mismo filtro automático de candidatas en 4.5:
+conflictos Spearman absoluto >=0.7, decisión por AIC válido y bloque seno/coseno
+inseparable. Se añaden en 4.2 los ajustes de population y del bloque estacional.
+No se conserva la exclusión histórica de nivel_vegetacion en NB1-popw; empates de
+representante dejan pendiente la rama. Solo pasan al stepwise listas resueltas.
+`MODELING_FILTER_DECISIONS` centraliza la auditoría `decisiones_filtro_spearman_*`;
+la síntesis guarda listas y estado, y `intentos_comparacion_*` registra los inicios.
+Las autorizaciones de 5.5 comienzan en False en ambas versiones. No se selecciona
+automáticamente una versión ganadora. El EDA ya exporta los coeficientes/pares y
+metadatos necesarios; esta adaptación no lo modifica.
+
+Se verificó el esquema del parquet sin leer observaciones: existen las 55
+columnas ambientales originales y las 55 popw, más altitud e independientes.
+No se ejecutaron EDA, notebooks ni modelos reales; las exportaciones quedan
+pendientes de ejecución manual. Detalle en [modelamiento por dominios](modelamiento_dominios.md).
+
+### Limpieza posterior de outputs — 01/12/2026
+
+Se eliminaron definitivamente 57 archivos de tablas y 10 figuras del modelamiento
+anterior, además de 3 productos Spearman sin los metadatos de versión actuales.
+También se eliminó el ZIP histórico del 29/11/2026 y el archivo de recuperación
+preparado durante esta limpieza, por instrucción expresa de Denise.
+Los Spearman deben regenerarse con la sección 8 del EDA antes del modelamiento.
+Se conservaron los outputs vigentes y los parquets; no se ejecutó el pipeline.
+
+## Reutilización de mapas del EDA — 01/12/2026
+
+En sección 1, `REHACER_MAPAS=False` conserva `outputs/figures/eda/mapas/`
+durante la limpieza inicial. La sección 4 muestra los PNG ya guardados sin
+recalcular las geometrías y reutiliza los GIF existentes; si falta una vista,
+solo genera esa. También se reutilizan los mapas de hallazgos y casos.
+Los productos reutilizados siguen registrados en el manifiesto de la sesión.
+
+Para actualizar mapas después de cambiar datos, escalas o estilo, poner
+`REHACER_MAPAS=True` y reejecutar desde sección 1. Es un control de existencia,
+no de versión de contenidos. El resto de las salidas del EDA mantiene su
+renovación habitual. No se ejecutó el EDA ni se regeneraron mapas reales al
+implementar el control; se verificó con archivos temporales y geometría artificial.

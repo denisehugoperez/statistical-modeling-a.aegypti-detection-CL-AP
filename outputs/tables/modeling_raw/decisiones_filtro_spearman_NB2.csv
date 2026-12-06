@@ -1,0 +1,8 @@
+﻿orden_procesamiento,variable_1,variable_2,rho_spearman,abs_rho,unidad_1,unidad_2,AIC_1,AIC_2,conservada,eliminada,motivo,estado,version_predictores,modelo
+1,rh_mean,epiweek_cos,-0.925021795989538,0.925021795989538,rh_mean,estacional,238.63700270941794,238.21516903373936,estacional,rh_mean,Menor AIC válido de la unidad.,resuelto,raw,NB2
+2,tmin_c,rh_mean,-0.8299912816041848,0.8299912816041848,tmin_c,rh_mean,236.44638124009322,238.63700270941794,,,No se comparan ni recuperan unidades retiradas.,omitido por eliminación previa,raw,NB2
+3,rh_mean,tp_sum,0.8116826503923278,0.8116826503923278,rh_mean,tp_sum,238.63700270941794,238.63860872005034,,,No se comparan ni recuperan unidades retiradas.,omitido por eliminación previa,raw,NB2
+4,tmin_c,epiweek_cos,0.7837837837837838,0.7837837837837838,tmin_c,estacional,236.44638124009322,238.21516903373936,tmin_c,estacional,Menor AIC válido de la unidad.,resuelto,raw,NB2
+5,ndvi_mean_rolling_mean_4,elevation_max,-0.7580118842863423,0.7580118842863423,ndvi_mean_rolling_mean_4,elevation_max,238.2247347301929,234.97608887901666,elevation_max,ndvi_mean_rolling_mean_4,Menor AIC válido de la unidad.,resuelto,raw,NB2
+6,ndvi_mean_rolling_mean_4,epiweek_sin,-0.756428810452077,0.756428810452077,ndvi_mean_rolling_mean_4,estacional,238.2247347301929,238.21516903373936,,,No se comparan ni recuperan unidades retiradas.,omitido por eliminación previa,raw,NB2
+7,tp_sum,epiweek_cos,-0.7410636442894507,0.7410636442894507,tp_sum,estacional,238.63860872005034,238.21516903373936,,,No se comparan ni recuperan unidades retiradas.,omitido por eliminación previa,raw,NB2

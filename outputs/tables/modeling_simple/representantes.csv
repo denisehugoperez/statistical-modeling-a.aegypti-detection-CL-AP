@@ -1,0 +1,9 @@
+﻿version,distribucion,dominio,estado,representante_usado,AIC,candidatas_empatadas,criterio_desempate,spearman_T_N
+popw,NB1,temperatura,seleccionado,tmin_c_popw,238.68543128578708,,,0.6224064221396663
+popw,NB1,NDVI,seleccionado,ndvi_std_popw,222.06879561366986,,,0.6224064221396663
+popw,NB2,temperatura,seleccionado,tmin_c_popw,238.4998673436747,,,0.6224064221396663
+popw,NB2,NDVI,seleccionado,ndvi_std_popw,231.4667557728166,,,0.6224064221396663
+raw,NB1,temperatura,seleccionado,tmax_c_lag_4,244.08321380850282,,,-0.6884393367321506
+raw,NB1,NDVI,seleccionado,ndvi_mean,222.48289349173967,,,-0.6884393367321506
+raw,NB2,temperatura,seleccionado,tmin_c,236.44638124009322,,,0.5580283988479398
+raw,NB2,NDVI,seleccionado,ndvi_std,235.9293105945325,,,0.5580283988479398
